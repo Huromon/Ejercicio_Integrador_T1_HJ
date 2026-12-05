@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS OFERTA (
     fechaPostulacion DATE NOT NULL,
     enlace VARCHAR(500),
     salario DECIMAL(10,2),
-    notas TEXT,
     FOREIGN KEY (id_empresa) REFERENCES EMPRESA(id)
 );
 
