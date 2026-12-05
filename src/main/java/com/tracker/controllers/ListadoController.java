@@ -77,7 +77,6 @@ public class ListadoController implements Initializable {
 
     @FXML
     private MenuItem menuQuitarFiltro;
-
     @FXML
     private MenuItem menuVer;
 
