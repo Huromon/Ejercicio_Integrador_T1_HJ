@@ -106,7 +106,7 @@
                   </MenuItem>
               <MenuItem fx:id="menuEliminar" mnemonicParsing="false" onAction="#eliminarCandidatura" text="Eliminar">
                      <accelerator>
-                        <KeyCodeCombination alt="DOWN" code="MINUS" control="UP" meta="UP" shift="UP" shortcut="UP" />
+                        <KeyCodeCombination alt="DOWN" code="E" control="UP" meta="UP" shift="UP" shortcut="UP" />
                      </accelerator>
                   </MenuItem>
             </items>

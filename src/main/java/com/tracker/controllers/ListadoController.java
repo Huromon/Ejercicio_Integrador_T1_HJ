@@ -12,11 +12,16 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
+import javafx.scene.chart.PieChart;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.chart.BarChart;
+import javafx.scene.control.Tab;
+
 
 import java.net.URL;
+import java.net.http.WebSocket;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -24,6 +29,7 @@ import java.util.ResourceBundle;
  * Controlador de la vista principal con el listado de candidaturas.
  */
 public class ListadoController implements Initializable {
+
     @FXML
     private Button btnNueva;
     @FXML
@@ -40,11 +46,41 @@ public class ListadoController implements Initializable {
     private TableColumn<Oferta,String> cSalario;
     @FXML
     private TableView<Oferta> tCandidaturas;
+    @FXML
+    private BarChart<TableView<Oferta>, Integer> barcharEstadisticas;
+    @FXML
+    private Tab tabCandidaturas;
+
+    @FXML
+    private Tab tabEstadistica;
 
     @FXML
     private Button btnFiltrar;
     @FXML
     private Button btnQuitarFiltro;
+    @FXML
+    private MenuItem menuAñadir;
+
+    @FXML
+    private MenuItem menuClose;
+
+    @FXML
+    private MenuItem menuEliminar;
+
+    @FXML
+    private MenuItem menuFiltro;
+
+    @FXML
+    private MenuItem menuQuitarFiltro;
+
+    @FXML
+    private MenuItem menuVer;
+
+    @FXML
+    private PieChart pChartEmpresas;
+
+    @FXML
+    private PieChart pChartEstados;
 
     @FXML
     private BorderPane fondo;
@@ -77,6 +113,9 @@ public class ListadoController implements Initializable {
 
         configurarColumnas();
 
+
+
+
         fondo.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
             Node nodoPulsado = (Node) event.getTarget();
             boolean clicDentroDeTabla = false;
@@ -96,7 +135,9 @@ public class ListadoController implements Initializable {
         });
         cargarOfertasEnTabla(datos);
         btnQuitarFiltro.setVisible(filtrando);
+        menuQuitarFiltro.setDisable(!filtrando);
         tCandidaturas.setOnMouseClicked(event -> {
+
             if (event.getClickCount() == 2) {
                 Oferta seleccionada = tCandidaturas.getSelectionModel().getSelectedItem();
                 if (seleccionada != null) {
@@ -107,6 +148,15 @@ public class ListadoController implements Initializable {
         });
 
 
+    }
+
+    @FXML
+    private void verCandidatura() {
+        Oferta seleccionada = tCandidaturas.getSelectionModel().getSelectedItem();
+        if (seleccionada != null) {
+            AppContext.getInstance().put(ContextKeys.SELECCIONADO, seleccionada);
+            SceneNavegator.navigateToInjection("Candidatura-view.fxml", "Detalle de Oferta");
+        }
     }
 
     /**
@@ -194,6 +244,7 @@ public class ListadoController implements Initializable {
         AppContext.getInstance().remove(ContextKeys.OFERTAS_FILTRADAS);
         cargarOfertasEnTabla(oo.listarTodas());
         btnQuitarFiltro.setVisible(false);
+        menuQuitarFiltro.setDisable(true);
     }
 
     /**
@@ -205,4 +256,24 @@ public class ListadoController implements Initializable {
     public void onClickNueva(ActionEvent actionEvent) {
         SceneNavegator.navigateToInjection("nuevo-view.fxml","Añadir");
     }
+
+    public void onMenuClose(ActionEvent actionEvent) {
+        System.exit(0);
+    }
+    @FXML
+    void eliminarCandidatura(ActionEvent event) {
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText("Eliminar candidatura");
+        confirmacion.setContentText("¿Se van a eliminar la oferta y sus entrevistas?");
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            Oferta seleccionada = tCandidaturas.getSelectionModel().getSelectedItem();
+            if (seleccionada != null) {
+                oo.eliminarConDependencias(seleccionada.getId());
+            }
+            AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
+            SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
+        }
+    }
+
 }
