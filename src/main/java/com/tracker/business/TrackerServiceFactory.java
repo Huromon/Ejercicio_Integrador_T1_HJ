@@ -1,10 +1,14 @@
 package com.tracker.business;
 
 import com.tracker.data.TransaccionManager;
+import com.tracker.data.repository.ContactoHibernateRepository;
+import com.tracker.data.repository.ContactoRepository;
 import com.tracker.data.repository.EmpresaHibernateRepository;
 import com.tracker.data.repository.EmpresaRepository;
 import com.tracker.data.repository.EntrevistaHibernateRepository;
 import com.tracker.data.repository.EntrevistaRepository;
+import com.tracker.data.repository.NotaHibernateRepository;
+import com.tracker.data.repository.NotaRepository;
 import com.tracker.data.repository.OfertaHibernateRepository;
 import com.tracker.data.repository.OfertaRepository;
 
@@ -20,6 +24,8 @@ public final class TrackerServiceFactory {
     private static EmpresaService empresaService;
     private static OfertaService ofertaService;
     private static EntrevistaService entrevistaService;
+    private static ContactoService contactoService;
+    private static NotaService notaService;
 
     /**
      * Constructor privado para impedir la creación de instancias de la factoría.
@@ -39,10 +45,14 @@ public final class TrackerServiceFactory {
         EmpresaRepository empresaRepository = new EmpresaHibernateRepository(transaccionManager);
         OfertaRepository ofertaRepository = new OfertaHibernateRepository(transaccionManager);
         EntrevistaRepository entrevistaRepository = new EntrevistaHibernateRepository(transaccionManager);
+        ContactoRepository contactoRepository = new ContactoHibernateRepository(transaccionManager);
+        NotaRepository notaRepository = new NotaHibernateRepository(transaccionManager);
 
         empresaService = new EmpresaServiceImpl(empresaRepository);
         ofertaService = new OfertaServiceImpl(ofertaRepository, empresaRepository, transaccionManager);
         entrevistaService = new EntrevistaServiceImpl(entrevistaRepository, ofertaRepository, transaccionManager);
+        contactoService = new ContactoServiceImpl(contactoRepository, empresaRepository, transaccionManager);
+        notaService = new NotaServiceImpl(notaRepository, ofertaRepository, transaccionManager);
     }
 
     /**
@@ -76,5 +86,27 @@ public final class TrackerServiceFactory {
             throw new IllegalStateException("Debe llamar a TrackerServiceFactory.inicializar() primero.");
         }
         return entrevistaService;
+    }
+
+    /**
+     * @return el servicio de contactos ya inicializado.
+     * @throws IllegalStateException si no se llamó a {@link #inicializar()}.
+     */
+    public static ContactoService getContactoService() {
+        if (contactoService == null) {
+            throw new IllegalStateException("Debe llamar a TrackerServiceFactory.inicializar() primero.");
+        }
+        return contactoService;
+    }
+
+    /**
+     * @return el servicio de notas ya inicializado.
+     * @throws IllegalStateException si no se llamó a {@link #inicializar()}.
+     */
+    public static NotaService getNotaService() {
+        if (notaService == null) {
+            throw new IllegalStateException("Debe llamar a TrackerServiceFactory.inicializar() primero.");
+        }
+        return notaService;
     }
 }

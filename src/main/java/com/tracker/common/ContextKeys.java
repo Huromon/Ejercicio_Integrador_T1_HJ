@@ -14,6 +14,12 @@ public final class ContextKeys {
     /** Clave del servicio de entrevistas. */
     public static final String ENTREVISTA_SERVICE = "entrevistaService";
 
+    /** Clave del servicio de contactos. */
+    public static final String CONTACTO_SERVICE = "contactoService";
+
+    /** Clave del servicio de notas. */
+    public static final String NOTA_SERVICE = "notaService";
+
     /** Clave que indica si el listado muestra resultados filtrados. */
     public static final String FILTRA = "filtra";
 
