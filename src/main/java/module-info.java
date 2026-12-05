@@ -3,7 +3,6 @@
  */
 module EjercicioIntegrador {
     requires java.logging;
-    requires java.sql;
     requires java.naming;
     requires javafx.fxml;
     requires javafx.graphics;

@@ -5,7 +5,6 @@ import com.tracker.common.ContextKeys;
 import com.tracker.data.TransaccionManager;
 import com.tracker.data.entity.*;
 import com.tracker.data.repository.EmpresaRepository;
-import com.tracker.data.repository.EntrevistaRepository;
 import com.tracker.data.repository.OfertaRepository;
 import com.tracker.exception.NoEncontradoException;
 import com.tracker.exception.ValidacionException;
@@ -22,24 +21,20 @@ public class OfertaServiceImpl implements OfertaService {
 
     private final OfertaRepository ofertaRepository;
     private final EmpresaRepository empresaRepository;
-    private final EntrevistaRepository entrevistaRepository;
     private final TransaccionManager transaccionManager;
 
     /**
      * Crea el servicio con los repositorios y el gestor de transacciones que debe utilizar.
      *
-     * @param ofertaRepository      repositorio de ofertas.
-     * @param empresaRepository     repositorio de empresas.
-     * @param entrevistaRepository  repositorio de entrevistas.
-     * @param transaccionManager    gestor de transacciones.
+     * @param ofertaRepository   repositorio de ofertas.
+     * @param empresaRepository  repositorio de empresas.
+     * @param transaccionManager gestor de transacciones.
      */
     public OfertaServiceImpl(OfertaRepository ofertaRepository,
                              EmpresaRepository empresaRepository,
-                             EntrevistaRepository entrevistaRepository,
                              TransaccionManager transaccionManager) {
         this.ofertaRepository = ofertaRepository;
         this.empresaRepository = empresaRepository;
-        this.entrevistaRepository = entrevistaRepository;
         this.transaccionManager = transaccionManager;
         AppContext.getInstance().put(ContextKeys.OFERTA_SERVICE, this);
     }
@@ -63,16 +58,17 @@ public class OfertaServiceImpl implements OfertaService {
         if (idEmpresa == null) {
             throw new ValidacionException("La oferta debe estar asociada a una empresa existente.");
         }
-        Empresa empresa = empresaRepository.buscarPorId(idEmpresa)
-                .orElseThrow(() -> new ValidacionException("La oferta debe estar asociada a una empresa existente."));
         if (titulo == null || titulo.isBlank()) {
             throw new ValidacionException("El título de la oferta es obligatorio.");
         }
-        Estado estadoFinal = estado != null ? estado : Estado.PENDIENTE;
-        LocalDate fechaFinal = fechaPostulacion != null ? fechaPostulacion : LocalDate.now();
-
-        Oferta oferta = new Oferta(null, empresa, titulo.trim(), descripcion, estadoFinal, fechaFinal, enlace, salario);
-        return ofertaRepository.guardar(oferta);
+        return transaccionManager.ejecutarEnTransaccion(entityManager -> {
+            Empresa empresa = empresaRepository.buscarPorId(idEmpresa, entityManager)
+                    .orElseThrow(() -> new ValidacionException("La oferta debe estar asociada a una empresa existente."));
+            Estado estadoFinal = estado != null ? estado : Estado.PENDIENTE;
+            LocalDate fechaFinal = fechaPostulacion != null ? fechaPostulacion : LocalDate.now();
+            Oferta oferta = new Oferta(null, empresa, titulo.trim(), descripcion, estadoFinal, fechaFinal, enlace, salario);
+            return ofertaRepository.guardar(oferta, entityManager);
+        });
     }
 
     /**
@@ -95,9 +91,16 @@ public class OfertaServiceImpl implements OfertaService {
     public List<Oferta> listarTodas() {
         return ofertaRepository.buscarTodos();
     }
+
+    /**
+     * Devuelve el repositorio de ofertas asociado al servicio.
+     *
+     * @return repositorio de ofertas.
+     */
     public OfertaRepository getOfertaRepository() {
         return this.ofertaRepository;
     }
+
     /**
      * Busca una oferta por su identificador.
      *
@@ -113,7 +116,7 @@ public class OfertaServiceImpl implements OfertaService {
     }
 
     /**
-     * Borra las entrevistas de la oferta y la oferta usando la misma conexión transaccional.
+     * Borra la oferta y, por cascada, sus entrevistas y notas asociadas.
      *
      * @param id identificador de la oferta a eliminar.
      */
@@ -122,11 +125,7 @@ public class OfertaServiceImpl implements OfertaService {
         if (id == null || ofertaRepository.buscarPorId(id).isEmpty()) {
             throw new NoEncontradoException("No se encuentra la oferta con ID: " + id);
         }
-        transaccionManager.ejecutarEnTransaccion(conn -> {
-            entrevistaRepository.eliminarPorOferta(id, conn);
-            ofertaRepository.eliminar(id, conn);
-            return null;
-        });
+        ofertaRepository.eliminarConDependencias(id);
     }
 
     /**

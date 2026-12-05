@@ -56,16 +56,16 @@ public class EntrevistaServiceImpl implements EntrevistaService {
         if (idOferta == null) {
             throw new ValidacionException("La entrevista debe asociarse a una oferta existente.");
         }
-        Oferta oferta = ofertaRepository.buscarPorId(idOferta)
-                .orElseThrow(() -> new ValidacionException("La entrevista debe asociarse a una oferta existente."));
         if (fecha == null) {
             throw new ValidacionException("La fecha de la entrevista es obligatoria.");
         }
-        return transaccionManager.ejecutarEnTransaccion(conn -> {
+        return transaccionManager.ejecutarEnTransaccion(entityManager -> {
+            Oferta oferta = ofertaRepository.buscarPorId(idOferta, entityManager)
+                    .orElseThrow(() -> new ValidacionException("La entrevista debe asociarse a una oferta existente."));
             Entrevista nueva = new Entrevista(null, oferta, fecha, tipo, notas, resultado);
-            Entrevista guardada = entrevistaRepository.guardar(nueva, conn);
+            Entrevista guardada = entrevistaRepository.guardar(nueva, entityManager);
 
-            ofertaRepository.cambiarEstado(idOferta, Estado.ENTREVISTA, conn);
+            ofertaRepository.cambiarEstado(idOferta, Estado.ENTREVISTA, entityManager);
             return guardada;
         });
     }

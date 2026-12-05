@@ -1,14 +1,18 @@
 package com.tracker.business;
 
-import com.tracker.data.DataBaseInitializer;
 import com.tracker.data.TransaccionManager;
-import com.tracker.data.repository.*;
+import com.tracker.data.repository.EmpresaHibernateRepository;
+import com.tracker.data.repository.EmpresaRepository;
+import com.tracker.data.repository.EntrevistaHibernateRepository;
+import com.tracker.data.repository.EntrevistaRepository;
+import com.tracker.data.repository.OfertaHibernateRepository;
+import com.tracker.data.repository.OfertaRepository;
 
 /**
- * Punto único de composición de los servicios de la aplicación v2.0.
+ * Punto único de composición de los servicios de la aplicación v3.0.
  * <p>
- * Crea una sola vez los repositorios JDBC y los servicios de negocio,
- * los conecta entre sí y los expone a la interfaz JavaFX del compañero.
+ * Crea una sola vez los repositorios Hibernate y los servicios de negocio,
+ * los conecta entre sí y los expone a la interfaz JavaFX.
  * </p>
  */
 public final class TrackerServiceFactory {
@@ -24,21 +28,20 @@ public final class TrackerServiceFactory {
     }
 
     /**
-     * Inicializa la base de datos y construye los servicios una sola vez.
+     * Construye los servicios una sola vez.
      */
     public static void inicializar() {
         if (empresaService != null) {
             return;
         }
-        DataBaseInitializer.inicializar();
 
-        EmpresaRepository empresaRepository = new EmpresaJdbcRepository();
-        OfertaRepository ofertaRepository = new OfertaJdbcRepository();
-        EntrevistaRepository entrevistaRepository = new EntrevistaJdbcRepository();
         TransaccionManager transaccionManager = new TransaccionManager();
+        EmpresaRepository empresaRepository = new EmpresaHibernateRepository(transaccionManager);
+        OfertaRepository ofertaRepository = new OfertaHibernateRepository(transaccionManager);
+        EntrevistaRepository entrevistaRepository = new EntrevistaHibernateRepository(transaccionManager);
 
         empresaService = new EmpresaServiceImpl(empresaRepository);
-        ofertaService = new OfertaServiceImpl(ofertaRepository, empresaRepository, entrevistaRepository, transaccionManager);
+        ofertaService = new OfertaServiceImpl(ofertaRepository, empresaRepository, transaccionManager);
         entrevistaService = new EntrevistaServiceImpl(entrevistaRepository, ofertaRepository, transaccionManager);
     }
 
