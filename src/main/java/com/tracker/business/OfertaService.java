@@ -20,7 +20,7 @@ public interface OfertaService {
      * @param estado            estado inicial de la candidatura.
      * @param fechaPostulacion  fecha de postulación.
      * @param enlace            enlace a la oferta.
-     * @param salario           salario ofrecido.
+     * @param salario           salario ofrecido
      * @param notas             notas sobre la oferta.
      * @return la oferta creada con su identificador asignado.
      */
