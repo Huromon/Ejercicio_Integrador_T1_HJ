@@ -7,7 +7,6 @@ import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
 import com.tracker.data.entity.Empresa;
 import com.tracker.data.entity.Estado;
-import com.tracker.data.entity.Oferta;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -51,10 +50,6 @@ public class AñadirController implements Initializable {
 
     @FXML
     private TextField inpTitulo;
-    private OfertaServiceImpl oo;
-    public AñadirController() {
-        this.oo = (OfertaServiceImpl) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
-    }
 
     /**
      * Inicializa los componentes de la vista una vez cargada.
@@ -129,29 +124,17 @@ public class AñadirController implements Initializable {
         }
         Empresa empresa = empresaService.buscarPorNombre(nombreEmpresa).orElseGet(() ->
                 empresaService.crear(nombreEmpresa, null, null));
-        Integer id_Empresa = empresa.getId();
-        if(id_Empresa!=null && ofertaService != null) {
-            Oferta o = new Oferta();
-            o.setIdEmpresa(id_Empresa);
-            o.setTitulo(inpTitulo.getText());
-            o.setDescripcion((inpDesc.getText().isEmpty()) ? "" : inpDesc.getText());
-            o.setEstado(Estado.valueOf(choiceboxEstado.getValue().toUpperCase()));
-            o.setFechaPostulacion(dateFechaPostulacion.getValue());
-            o.setEnlace( (inpEnlace.getText().isEmpty()) ? "" : inpEnlace.getText());
-            o.setSalario((!inpSalario.getText().isEmpty())?(new BigDecimal(inpSalario.getText())):BigDecimal.ZERO);
-            o.setNotas((inpNotas.getText().isEmpty())? "" : inpNotas.getText());
-            oo.crear(
-                    o.getIdEmpresa(),
-                    o.getTitulo(),
-                    o.getDescripcion(),
-                    o.getEstado(),
-                    o.getFechaPostulacion(),
-                    o.getEnlace(),
-                    o.getSalario(),
-                    o.getNotas()
+        Integer idEmpresa = empresa.getId();
+        if (idEmpresa != null && ofertaService != null) {
+            ofertaService.crear(
+                    idEmpresa,
+                    inpTitulo.getText(),
+                    inpDesc.getText().isEmpty() ? "" : inpDesc.getText(),
+                    Estado.valueOf(choiceboxEstado.getValue().toUpperCase()),
+                    dateFechaPostulacion.getValue(),
+                    inpEnlace.getText().isEmpty() ? "" : inpEnlace.getText(),
+                    inpSalario.getText().isEmpty() ? BigDecimal.ZERO : new BigDecimal(inpSalario.getText())
             );
-
-
 
             SceneNavegator.navigateToInjection("main-view.fxml","Página Principal");
         }

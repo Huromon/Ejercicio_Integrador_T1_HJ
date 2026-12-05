@@ -124,8 +124,9 @@ public class ListadoController implements Initializable {
 
         cEmpresa.setCellValueFactory(cell -> {
             Oferta oferta = cell.getValue();
-            String nombre = oferta.getIdEmpresa() == null ? ""
-                    : oo2.buscarPorId(oferta.getIdEmpresa()).map(Empresa::getNombre).orElse("");
+            Empresa empresa = oferta.getEmpresa();
+            String nombre = empresa == null || empresa.getId() == null ? ""
+                    : oo2.buscarPorId(empresa.getId()).map(Empresa::getNombre).orElse("");
             return new SimpleStringProperty(nombre);
         });
 

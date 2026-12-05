@@ -55,22 +55,23 @@ public class OfertaServiceImpl implements OfertaService {
      * @param fechaPostulacion fecha de postulación.
      * @param enlace           enlace a la oferta.
      * @param salario          salario ofrecido.
-     * @param notas            notas sobre la oferta.
      * @return la oferta creada con su identificador asignado.
      */
     @Override
     public Oferta crear(Integer idEmpresa, String titulo, String descripcion, Estado estado,
-                        LocalDate fechaPostulacion, String enlace, BigDecimal salario, String notas) {
-        if (idEmpresa == null || empresaRepository.buscarPorId(idEmpresa).isEmpty()) {
+                        LocalDate fechaPostulacion, String enlace, BigDecimal salario) {
+        if (idEmpresa == null) {
             throw new ValidacionException("La oferta debe estar asociada a una empresa existente.");
         }
+        Empresa empresa = empresaRepository.buscarPorId(idEmpresa)
+                .orElseThrow(() -> new ValidacionException("La oferta debe estar asociada a una empresa existente."));
         if (titulo == null || titulo.isBlank()) {
             throw new ValidacionException("El título de la oferta es obligatorio.");
         }
         Estado estadoFinal = estado != null ? estado : Estado.PENDIENTE;
         LocalDate fechaFinal = fechaPostulacion != null ? fechaPostulacion : LocalDate.now();
 
-        Oferta oferta = new Oferta(null, idEmpresa, titulo.trim(), descripcion, estadoFinal, fechaFinal, enlace, salario, notas);
+        Oferta oferta = new Oferta(null, empresa, titulo.trim(), descripcion, estadoFinal, fechaFinal, enlace, salario);
         return ofertaRepository.guardar(oferta);
     }
 

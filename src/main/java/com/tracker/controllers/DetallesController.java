@@ -98,10 +98,13 @@ public class DetallesController implements Initializable {
             Oferta oferta = (Oferta) AppContext.getInstance().get(ContextKeys.SELECCIONADO);
             EmpresaServiceImpl empresas = (EmpresaServiceImpl) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
 
-            txtEmpresa.setText(empresas.buscarPorId(oferta.getIdEmpresa()).map(Empresa::getNombre).orElse(""));
+            Empresa empresa = oferta.getEmpresa();
+            txtEmpresa.setText(empresa != null && empresa.getId() != null
+                    ? empresas.buscarPorId(empresa.getId()).map(Empresa::getNombre).orElse("")
+                    : "");
             txtFechaPostulacion.setText(oferta.getFechaPostulacion().toString());
             txtID.setText(oferta.getId().toString());
-            txtNotas.setText(oferta.getNotas() != null ? oferta.getNotas() : "Sin notas");
+            txtNotas.setText("Sin notas");
             txtSalario.setText(oferta.getSalario() != null ? oferta.getSalario().toString() : "No definido");
             txtTitulo.setText(oferta.getTitulo());
             txtDescripcion.setText(oferta.getDescripcion() != null ? oferta.getDescripcion() : "Ninguna descripción");

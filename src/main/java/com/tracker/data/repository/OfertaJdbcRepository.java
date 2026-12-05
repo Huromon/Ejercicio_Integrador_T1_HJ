@@ -31,13 +31,13 @@ public class OfertaJdbcRepository implements OfertaRepository {
     @Override
     public Oferta guardar(Oferta oferta) {
 
-        String sql = "INSERT INTO OFERTA (id_empresa, titulo, descripcion, estado, fechaPostulacion, enlace, salario, notas) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO OFERTA (id_empresa, titulo, descripcion, estado, fechaPostulacion, enlace, salario) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
 
-            stmt.setObject(1, oferta.getIdEmpresa(), java.sql.Types.INTEGER);
+            stmt.setInt(1, oferta.getEmpresa().getId());
             stmt.setString(2, oferta.getTitulo());
             stmt.setString(3, oferta.getDescripcion());
             stmt.setString(4, oferta.getEstado() != null ? oferta.getEstado().name() : null);
@@ -45,14 +45,12 @@ public class OfertaJdbcRepository implements OfertaRepository {
             stmt.setString(6, oferta.getEnlace());
             stmt.setBigDecimal(7, oferta.getSalario());
 
-            stmt.setString(8, oferta.getNotas());
-
             stmt.executeUpdate();
 
             try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) {
-                    return new Oferta(rs.getInt(1), oferta.getIdEmpresa(), oferta.getTitulo(), oferta.getDescripcion(),
-                            oferta.getEstado(), oferta.getFechaPostulacion(), oferta.getEnlace(), oferta.getSalario(), oferta.getNotas());
+                    return new Oferta(rs.getInt(1), oferta.getEmpresa(), oferta.getTitulo(), oferta.getDescripcion(),
+                            oferta.getEstado(), oferta.getFechaPostulacion(), oferta.getEnlace(), oferta.getSalario());
                 }
             }
         } catch (SQLException e) {
@@ -196,7 +194,7 @@ public class OfertaJdbcRepository implements OfertaRepository {
     @Override
     public List<Oferta> filtrar(FiltroOferta filtro) {
         StringBuilder sql = new StringBuilder(
-            "SELECT o.id, o.id_empresa, o.titulo, o.descripcion, o.estado, o.fechaPostulacion, o.enlace, o.salario, o.notas " +
+            "SELECT o.id, o.id_empresa, o.titulo, o.descripcion, o.estado, o.fechaPostulacion, o.enlace, o.salario " +
             "FROM OFERTA o JOIN EMPRESA e ON o.id_empresa = e.id WHERE 1=1");
         
         List<Object> params = new ArrayList<>();
@@ -236,9 +234,11 @@ public class OfertaJdbcRepository implements OfertaRepository {
      * @throws SQLException si no se puede leer alguna columna.
      */
     private Oferta mapRow(ResultSet rs) throws SQLException {
+        Empresa empresa = new Empresa();
+        empresa.setId(rs.getInt("id_empresa"));
         Date fecha = rs.getDate("fechaPostulacion");
-        return new Oferta(rs.getInt("id"), rs.getInt("id_empresa"), rs.getString("titulo"), rs.getString("descripcion"),
+        return new Oferta(rs.getInt("id"), empresa, rs.getString("titulo"), rs.getString("descripcion"),
             Estado.desdeTexto(rs.getString("estado")), fecha != null ? fecha.toLocalDate() : null,
-            rs.getString("enlace"), rs.getBigDecimal("salario"), rs.getString("notas"));
+            rs.getString("enlace"), rs.getBigDecimal("salario"));
     }
 }
