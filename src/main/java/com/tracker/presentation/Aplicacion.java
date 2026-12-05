@@ -4,6 +4,7 @@ import com.tracker.business.TrackerServiceFactory;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
+import com.tracker.data.config.HibernateUtil;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -25,5 +26,13 @@ public class Aplicacion extends Application {
         SceneNavegator.setStage(stage);
         SceneNavegator.navigateTo("main-view.fxml", "Página Principal");
         stage.show();
+    }
+
+    /**
+     * Cierra los recursos de persistencia al salir de la aplicación.
+     */
+    @Override
+    public void stop() {
+        HibernateUtil.close();
     }
 }
