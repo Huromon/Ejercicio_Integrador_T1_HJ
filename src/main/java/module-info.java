@@ -10,6 +10,7 @@ module EjercicioIntegrador {
     requires javafx.controls;
     requires mysql.connector.j;
     requires static lombok;
+    requires java.net.http;
 
     opens com.tracker.presentation;
     exports com.tracker.presentation to javafx.graphics;
