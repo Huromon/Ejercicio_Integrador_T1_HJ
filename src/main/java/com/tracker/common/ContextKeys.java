@@ -20,6 +20,9 @@ public final class ContextKeys {
     /** Clave del servicio de notas. */
     public static final String NOTA_SERVICE = "notaService";
 
+    /** Clave del servicio de estadísticas. */
+    public static final String ESTADISTICA_SERVICE = "estadisticaService";
+
     /** Clave que indica si el listado muestra resultados filtrados. */
     public static final String FILTRA = "filtra";
 

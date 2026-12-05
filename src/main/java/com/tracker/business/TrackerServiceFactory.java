@@ -26,6 +26,7 @@ public final class TrackerServiceFactory {
     private static EntrevistaService entrevistaService;
     private static ContactoService contactoService;
     private static NotaService notaService;
+    private static EstadisticaService estadisticaService;
 
     /**
      * Constructor privado para impedir la creación de instancias de la factoría.
@@ -53,6 +54,7 @@ public final class TrackerServiceFactory {
         entrevistaService = new EntrevistaServiceImpl(entrevistaRepository, ofertaRepository, transaccionManager);
         contactoService = new ContactoServiceImpl(contactoRepository, empresaRepository, transaccionManager);
         notaService = new NotaServiceImpl(notaRepository, ofertaRepository, transaccionManager);
+        estadisticaService = new EstadisticaServiceImpl(transaccionManager);
     }
 
     /**
@@ -108,5 +110,16 @@ public final class TrackerServiceFactory {
             throw new IllegalStateException("Debe llamar a TrackerServiceFactory.inicializar() primero.");
         }
         return notaService;
+    }
+
+    /**
+     * @return el servicio de estadísticas ya inicializado.
+     * @throws IllegalStateException si no se llamó a {@link #inicializar()}.
+     */
+    public static EstadisticaService getEstadisticaService() {
+        if (estadisticaService == null) {
+            throw new IllegalStateException("Debe llamar a TrackerServiceFactory.inicializar() primero.");
+        }
+        return estadisticaService;
     }
 }
