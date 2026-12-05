@@ -1,18 +1,22 @@
 package com.tracker.controllers;
 
-import com.tracker.business.EmpresaServiceImpl;
-import com.tracker.business.EntrevistaServiceImpl;
-import com.tracker.business.OfertaServiceImpl;
+import com.tracker.business.EntrevistaService;
+import com.tracker.business.NotaService;
+import com.tracker.business.OfertaService;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
-import com.tracker.data.entity.*;
+import com.tracker.data.entity.EntrevistaDetalle;
+import com.tracker.data.entity.Estado;
+import com.tracker.data.entity.Nota;
+import com.tracker.data.entity.Oferta;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -65,13 +69,13 @@ public class DetallesController implements Initializable {
     @FXML
     private Label txtTitulo;
 
-    private OfertaServiceImpl oo;
+    private OfertaService oo;
 
     /**
      * Crea el controlador del detalle de una candidatura.
      */
     public DetallesController() {
-        oo = (OfertaServiceImpl) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
+        oo = (OfertaService) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
     }
 
     /**
@@ -96,17 +100,15 @@ public class DetallesController implements Initializable {
 
         if (AppContext.getInstance().get(ContextKeys.SELECCIONADO) != null) {
             Oferta oferta = (Oferta) AppContext.getInstance().get(ContextKeys.SELECCIONADO);
-            EmpresaServiceImpl empresas = (EmpresaServiceImpl) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
 
-            Empresa empresa = oferta.getEmpresa();
-            txtEmpresa.setText(empresa != null && empresa.getId() != null
-                    ? empresas.buscarPorId(empresa.getId()).map(Empresa::getNombre).orElse("")
-                    : "");
-            txtFechaPostulacion.setText(oferta.getFechaPostulacion().toString());
-            txtID.setText(oferta.getId().toString());
-            txtNotas.setText("Sin notas");
+            String nombreEmpresa = oferta.getEmpresa() != null && oferta.getEmpresa().getNombre() != null
+                    ? oferta.getEmpresa().getNombre() : "";
+            txtEmpresa.setText(nombreEmpresa);
+            txtFechaPostulacion.setText(oferta.getFechaPostulacion() != null ? oferta.getFechaPostulacion().toString() : "");
+            txtID.setText(oferta.getId() != null ? oferta.getId().toString() : "");
+            txtNotas.setText(cargarNotas(oferta.getId()));
             txtSalario.setText(oferta.getSalario() != null ? oferta.getSalario().toString() : "No definido");
-            txtTitulo.setText(oferta.getTitulo());
+            txtTitulo.setText(oferta.getTitulo() != null ? oferta.getTitulo() : "");
             txtDescripcion.setText(oferta.getDescripcion() != null ? oferta.getDescripcion() : "Ninguna descripción");
 
             radAceptada.setSelected(false);
@@ -114,8 +116,11 @@ public class DetallesController implements Initializable {
             radPendiennte.setSelected(false);
             radRechazada.setSelected(false);
 
-            listEntrevistas.getItems().addAll(((EntrevistaServiceImpl) AppContext.getInstance()
-                    .get(ContextKeys.ENTREVISTA_SERVICE)).listarPorOferta(oferta.getId()));
+            EntrevistaService entrevistaService = (EntrevistaService) AppContext.getInstance()
+                    .get(ContextKeys.ENTREVISTA_SERVICE);
+            if (oferta.getId() != null && entrevistaService != null) {
+                listEntrevistas.getItems().addAll(entrevistaService.listarPorOferta(oferta.getId()));
+            }
 
             Estado estado = oferta.getEstado();
             if (estado != null) {
@@ -272,6 +277,35 @@ public class DetallesController implements Initializable {
         alert.setHeaderText(null);
         alert.setContentText("Se ha modificado el estado");
         alert.showAndWait();
+    }
+
+    /**
+     * Carga un resumen de las notas de la oferta seleccionada.
+     *
+     * @param idOferta identificador de la oferta.
+     * @return texto con las notas o un mensaje cuando no hay ninguna.
+     */
+    private String cargarNotas(Integer idOferta) {
+        if (idOferta == null) {
+            return "Sin notas";
+        }
+        NotaService notaService = (NotaService) AppContext.getInstance().get(ContextKeys.NOTA_SERVICE);
+        if (notaService == null) {
+            return "Sin notas";
+        }
+        List<Nota> notas = notaService.listarPorOferta(idOferta);
+        if (notas.isEmpty()) {
+            return "Sin notas";
+        }
+        StringBuilder texto = new StringBuilder();
+        for (int i = 0; i < notas.size(); i++) {
+            Nota nota = notas.get(i);
+            if (i > 0) {
+                texto.append("\n");
+            }
+            texto.append(nota.getFecha()).append(": ").append(nota.getContenido());
+        }
+        return texto.toString();
     }
 
     /**

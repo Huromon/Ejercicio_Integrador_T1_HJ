@@ -1,7 +1,6 @@
 package com.tracker.controllers;
 
-import com.tracker.business.EmpresaServiceImpl;
-import com.tracker.business.OfertaServiceImpl;
+import com.tracker.business.OfertaService;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
@@ -48,8 +47,7 @@ public class ListadoController implements Initializable {
 
     @FXML
     private BorderPane fondo;
-    private OfertaServiceImpl oo;
-    private EmpresaServiceImpl oo2;
+    private OfertaService oo;
 
     /**
      * Crea el controlador del listado.
@@ -66,8 +64,7 @@ public class ListadoController implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        oo = (OfertaServiceImpl) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
-        oo2 = (EmpresaServiceImpl) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
+        oo = (OfertaService) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
 
         boolean filtrando = Boolean.TRUE.equals(AppContext.getInstance().get(ContextKeys.FILTRA));
         Object guardadas = AppContext.getInstance().get(ContextKeys.OFERTAS_FILTRADAS);
@@ -123,10 +120,8 @@ public class ListadoController implements Initializable {
         ));
 
         cEmpresa.setCellValueFactory(cell -> {
-            Oferta oferta = cell.getValue();
-            Empresa empresa = oferta.getEmpresa();
-            String nombre = empresa == null || empresa.getId() == null ? ""
-                    : oo2.buscarPorId(empresa.getId()).map(Empresa::getNombre).orElse("");
+            Empresa empresa = cell.getValue().getEmpresa();
+            String nombre = empresa == null || empresa.getNombre() == null ? "" : empresa.getNombre();
             return new SimpleStringProperty(nombre);
         });
 

@@ -1,12 +1,14 @@
 package com.tracker.controllers;
 
-import com.tracker.business.EmpresaServiceImpl;
-import com.tracker.business.OfertaServiceImpl;
+import com.tracker.business.EmpresaService;
+import com.tracker.business.NotaService;
+import com.tracker.business.OfertaService;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
 import com.tracker.data.entity.Empresa;
 import com.tracker.data.entity.Estado;
+import com.tracker.data.entity.Oferta;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -67,9 +69,9 @@ public class AñadirController implements Initializable {
                 "Aceptada",
                 "Rechazada"
         );
-        EmpresaServiceImpl empresaService = (EmpresaServiceImpl) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
+        EmpresaService empresaService = (EmpresaService) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
         inpEmpresa.setEditable(true);
-        for(Empresa e : empresaService.listarTodas()) {
+        for (Empresa e : empresaService.listarTodas()) {
             inpEmpresa.getItems().add(e.getNombre());
         }
         choiceboxEstado.getSelectionModel().selectFirst();
@@ -116,8 +118,8 @@ public class AñadirController implements Initializable {
      */
     public void onClickAñadir(ActionEvent actionEvent) {
 
-        OfertaServiceImpl ofertaService = (OfertaServiceImpl) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
-        EmpresaServiceImpl empresaService = (EmpresaServiceImpl) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
+        OfertaService ofertaService = (OfertaService) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
+        EmpresaService empresaService = (EmpresaService) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
         String nombreEmpresa = inpEmpresa.getEditor().getText().trim();
         if (nombreEmpresa.isEmpty()) {
             return;
@@ -126,7 +128,7 @@ public class AñadirController implements Initializable {
                 empresaService.crear(nombreEmpresa, null, null));
         Integer idEmpresa = empresa.getId();
         if (idEmpresa != null && ofertaService != null) {
-            ofertaService.crear(
+            Oferta oferta = ofertaService.crear(
                     idEmpresa,
                     inpTitulo.getText(),
                     inpDesc.getText().isEmpty() ? "" : inpDesc.getText(),
@@ -135,8 +137,9 @@ public class AñadirController implements Initializable {
                     inpEnlace.getText().isEmpty() ? "" : inpEnlace.getText(),
                     inpSalario.getText().isEmpty() ? BigDecimal.ZERO : new BigDecimal(inpSalario.getText())
             );
+            guardarNotaInicial(oferta);
 
-            SceneNavegator.navigateToInjection("main-view.fxml","Página Principal");
+            SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
         }
 
 
@@ -156,10 +159,25 @@ public class AñadirController implements Initializable {
      */
     public void comprobar() {
         String nombreEmpresa = inpEmpresa.getEditor().getText().trim();
-        if(inpTitulo.getText().isEmpty() || dateFechaPostulacion.getValue() == null || nombreEmpresa.isEmpty()) {
+        if (inpTitulo.getText().isEmpty() || dateFechaPostulacion.getValue() == null || nombreEmpresa.isEmpty()) {
             btnAñadir.setDisable(true);
-        }else{
+        } else {
             btnAñadir.setDisable(false);
+        }
+    }
+
+    /**
+     * Crea la nota inicial de la oferta cuando se ha informado en el formulario.
+     *
+     * @param oferta oferta recién creada.
+     */
+    private void guardarNotaInicial(Oferta oferta) {
+        if (oferta == null || oferta.getId() == null || inpNotas.getText() == null || inpNotas.getText().isBlank()) {
+            return;
+        }
+        NotaService notaService = (NotaService) AppContext.getInstance().get(ContextKeys.NOTA_SERVICE);
+        if (notaService != null) {
+            notaService.crear(oferta.getId(), inpNotas.getText().trim(), LocalDate.now());
         }
     }
 

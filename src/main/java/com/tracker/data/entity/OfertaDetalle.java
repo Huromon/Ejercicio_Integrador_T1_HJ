@@ -14,7 +14,6 @@ import java.time.LocalDate;
  * @param enlace           enlace a la oferta publicada.
  * @param descripcion      descripción de la oferta.
  * @param salario          salario ofrecido.
- * @param notas            notas sobre la oferta.
  */
 public record OfertaDetalle(Integer id, String titulo, String empresa, Estado estado, LocalDate fechaPostulacion,
-                            String enlace, String descripcion, BigDecimal salario, String notas) {}
+                            String enlace, String descripcion, BigDecimal salario) {}
