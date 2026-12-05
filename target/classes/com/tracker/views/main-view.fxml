@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -16,7 +17,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.tracker.controllers.ListadoController">
    <center>
-      <TabPane>
+      <TabPane fx:id="tabpanelmain">
          <tabs>
             <Tab fx:id="tabCandidaturas" closable="false" text="Candidaturas">
                <content>
@@ -58,12 +59,16 @@
               <content>
                   <BorderPane>
                      <center>
-                        <FlowPane prefHeight="463.0" prefWidth="774.0" BorderPane.alignment="CENTER">
-                           <children>
-                              <PieChart fx:id="pChartEstados" prefHeight="494.0" prefWidth="383.0" title="Estados" />
-                              <PieChart fx:id="pChartEmpresas" prefHeight="400.0" prefWidth="390.0" title="Empresas" />
-                           </children>
-                        </FlowPane>
+                        <ScrollPane BorderPane.alignment="CENTER">
+                           <content>
+                              <FlowPane prefHeight="463.0" prefWidth="774.0">
+                                 <children>
+                                    <PieChart fx:id="pChartEstados" prefHeight="494.0" prefWidth="383.0" title="Estados" />
+                                    <PieChart fx:id="pChartEmpresas" prefHeight="400.0" prefWidth="390.0" title="Empresas" />
+                                 </children>
+                              </FlowPane>
+                           </content>
+                        </ScrollPane>
                      </center>
                   </BorderPane>
               </content>

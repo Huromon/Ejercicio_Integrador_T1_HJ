@@ -6,30 +6,34 @@ import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
 import com.tracker.data.entity.Empresa;
+import com.tracker.data.entity.Estado;
+import com.tracker.data.entity.FiltroOferta;
 import com.tracker.data.entity.Oferta;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.chart.PieChart;
+import javafx.scene.chart.StackedBarChart;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.chart.BarChart;
 import javafx.scene.control.Tab;
-
+import lombok.Data;
 
 import java.net.URL;
-import java.net.http.WebSocket;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 
 /**
  * Controlador de la vista principal con el listado de candidaturas.
  */
 public class ListadoController implements Initializable {
-
+    @FXML
+    private TabPane tabpanelmain;
     @FXML
     private Button btnNueva;
     @FXML
@@ -60,7 +64,8 @@ public class ListadoController implements Initializable {
     private Button btnQuitarFiltro;
     @FXML
     private MenuItem menuAñadir;
-
+    @FXML
+    private StackedBarChart<Oferta, String> tabbb;
     @FXML
     private MenuItem menuClose;
 
@@ -116,6 +121,9 @@ public class ListadoController implements Initializable {
 
 
 
+
+
+
         fondo.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
             Node nodoPulsado = (Node) event.getTarget();
             boolean clicDentroDeTabla = false;
@@ -133,6 +141,7 @@ public class ListadoController implements Initializable {
                 tCandidaturas.getSelectionModel().clearSelection();
             }
         });
+
         cargarOfertasEnTabla(datos);
         btnQuitarFiltro.setVisible(filtrando);
         menuQuitarFiltro.setDisable(!filtrando);
@@ -147,7 +156,63 @@ public class ListadoController implements Initializable {
             }
         });
 
+        tabpanelmain.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue == tabCandidaturas) {
+                tCandidaturas.getSelectionModel().clearSelection();
+                tCandidaturas.getItems().clear();
+                cargarOfertasEnTabla(datos);
 
+            } else if (newValue == tabEstadistica) {
+                calcularEstados();
+                calcularEmpresas();
+
+
+            } ;
+
+
+
+
+
+
+        });
+
+
+
+    }
+    private void calcularEmpresas() {
+        ObservableList<PieChart.Data> dat =  FXCollections.observableArrayList();
+        for (Empresa e : oo2.listarTodas()) {
+            dat.add( new PieChart.Data(e.getNombre(), (long) oo.filtrar(new FiltroOferta(e.getNombre(), null, null, null, null, null, "")).size()));
+        }
+
+        double total = 0;
+        for (PieChart.Data d : dat) {
+            total += d.getPieValue();
+        }
+        for (PieChart.Data d : dat) {
+            double porcentaje = (d.getPieValue() / total) * 100;
+            String etiquetaConPorcentaje = String.format("%s (%.1f%%)", d.getName(), porcentaje);
+            d.setName(etiquetaConPorcentaje);
+        }
+
+        pChartEmpresas.setData(dat);
+    }
+    private void calcularEstados() {
+        ObservableList<PieChart.Data> dat =  FXCollections.observableArrayList();
+        for (Estado e : Estado.values()) {
+            dat.add( new PieChart.Data(e.name(), (long) oo.filtrar(new FiltroOferta(null, e, null, null, null, null, "")).size()));
+        }
+        double total = 0;
+        for (PieChart.Data d : dat) {
+        total += d.getPieValue();
+         }
+        for (PieChart.Data d : dat) {
+        double porcentaje = (d.getPieValue() / total) * 100;
+        String etiquetaConPorcentaje = String.format("%s (%.1f%%)", d.getName(), porcentaje);
+        d.setName(etiquetaConPorcentaje);
+         }
+
+        pChartEstados.setData(dat);
     }
 
     @FXML
