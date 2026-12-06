@@ -46,14 +46,15 @@ public class EmpresaServiceImpl implements EmpresaService {
      * @return la empresa creada con su identificador asignado.
      */
     @Override
-    public Empresa crear(String nombre, String sector, String web) {
+    public Empresa crear(String nombre, String sector, String web , LocalDate registro) {
         if (nombre == null || nombre.isBlank()) {
             throw new ValidacionException("El nombre de la empresa es obligatorio.");
         }
         if (empresaRepository.buscarPorNombre(nombre.trim()).isPresent()) {
             throw new ValidacionException("Ya existe una empresa con ese nombre.");
         }
-        Empresa nueva = new Empresa(null, nombre.trim(), sector, web, LocalDate.now());
+        if(registro == null) registro = LocalDate.now();{}
+        Empresa nueva = new Empresa(null, nombre.trim(), sector, web, registro);
         return empresaRepository.guardar(nueva);
     }
 

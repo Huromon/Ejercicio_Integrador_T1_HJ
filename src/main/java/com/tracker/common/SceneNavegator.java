@@ -1,9 +1,6 @@
 package com.tracker.common;
 
-import com.tracker.controllers.AñadirController;
-import com.tracker.controllers.DetallesController;
-import com.tracker.controllers.FiltroController;
-import com.tracker.controllers.ListadoController;
+import com.tracker.controllers.*;
 import com.tracker.presentation.Aplicacion;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -64,6 +61,8 @@ public class SceneNavegator {
                 case "main-view.fxml":    return new ListadoController();
                 case "filtro-view.fxml": return new FiltroController();
                 case "Candidatura-view.fxml": return new DetallesController();
+                case "crearempresa-view.fxml": return new CrearEmpresaController();
+                case "empresa-view.fxml": return new EmpresaController();
             }
             throw new IllegalArgumentException("Vista no soportada: " + fxml);
         });

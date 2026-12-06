@@ -125,7 +125,7 @@ public class AñadirController implements Initializable {
             return;
         }
         Empresa empresa = empresaService.buscarPorNombre(nombreEmpresa).orElseGet(() ->
-                empresaService.crear(nombreEmpresa, null, null));
+                empresaService.crear(nombreEmpresa, null, null,null));
         Integer idEmpresa = empresa.getId();
         if (idEmpresa != null && ofertaService != null) {
             Oferta oferta = ofertaService.crear(

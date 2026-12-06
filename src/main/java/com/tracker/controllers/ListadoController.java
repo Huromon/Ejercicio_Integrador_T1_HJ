@@ -1,5 +1,6 @@
 package com.tracker.controllers;
 
+import com.tracker.business.EmpresaService;
 import com.tracker.business.EstadisticaService;
 import com.tracker.business.OfertaService;
 import com.tracker.common.AppContext;
@@ -31,6 +32,24 @@ import java.util.*;
  * Controlador de la vista principal con el listado de candidaturas.
  */
 public class ListadoController implements Initializable {
+    @FXML
+    private TableView<Empresa> tEmpresas;
+    @FXML
+    private BorderPane fondoB;
+    @FXML
+    private Tab tabEmpresa;
+    @FXML
+    private Button btnNuevaEmpresa;
+    @FXML
+    private TableColumn<Empresa,String> cFechaRegistro;
+    @FXML
+    private TableColumn<Empresa,String>  cWeb;
+    @FXML
+    private TableColumn<Empresa,String>  cSector;
+    @FXML
+    private TableColumn<Empresa,String>  cNombreEmpresa;
+    @FXML
+    private TableColumn<Empresa,String>  cIdEmp;
     @FXML
     private StackedBarChart<String, Number> graficoMes;
     @FXML
@@ -97,6 +116,7 @@ public class ListadoController implements Initializable {
     private BorderPane fondo;
     private OfertaService oo;
     private EstadisticaService eos;
+    private EmpresaService esv;
     /**
      * Crea el controlador del listado.
      */
@@ -114,11 +134,13 @@ public class ListadoController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         oo = (OfertaService) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
         eos = (EstadisticaService)  AppContext.getInstance().get(ContextKeys.ESTADISTICA_SERVICE);
+        esv = (EmpresaService)  AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
         boolean filtrando = Boolean.TRUE.equals(AppContext.getInstance().get(ContextKeys.FILTRA));
         Object guardadas = AppContext.getInstance().get(ContextKeys.OFERTAS_FILTRADAS);
         List<Oferta> datos = filtrando && guardadas instanceof List<?> l
                 ? l.stream().map(Oferta.class::cast).toList()
                 : oo.listarTodas();
+        List<Empresa> datosEmpresa =  esv.listarTodas();
 
         configurarColumnas();
 
@@ -145,10 +167,27 @@ public class ListadoController implements Initializable {
                 tCandidaturas.getSelectionModel().clearSelection();
             }
         });
+        fondoB.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            Node nodoPulsado = (Node) event.getTarget();
+            boolean clicDentroDeTabla = false;
+
+            while (nodoPulsado != null) {
+                if (nodoPulsado == tEmpresas) {
+                    clicDentroDeTabla = true;
+                    break;
+                }
+                nodoPulsado = nodoPulsado.getParent();
+            }
+
+            if (!clicDentroDeTabla) {
+                AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
+                tEmpresas.getSelectionModel().clearSelection();
+            }
+        });
         calcularEmpresas();
         calcularAceptada();
         calcularMes();
-
+        cargarEmpresasEnTabla(datosEmpresa);
         cargarOfertasEnTabla(datos);
         btnQuitarFiltro.setVisible(filtrando);
         menuQuitarFiltro.setDisable(!filtrando);
@@ -162,19 +201,34 @@ public class ListadoController implements Initializable {
                 }
             }
         });
+        tEmpresas.setOnMouseClicked(event -> {
+
+            if (event.getClickCount() == 2) {
+                Empresa seleccionada = tEmpresas.getSelectionModel().getSelectedItem();
+                if (seleccionada != null) {
+                    AppContext.getInstance().put(ContextKeys.SELECCIONADO, seleccionada);
+                    SceneNavegator.navigateToInjection("empresa-view.fxml", "Detalle de Empresa");
+                }
+            }
+        });
 
         tabpanelmain.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == tabCandidaturas) {
+                AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
                 tCandidaturas.getSelectionModel().clearSelection();
                 tCandidaturas.getItems().clear();
                 cargarOfertasEnTabla(datos);
 
 
             } else if (newValue == tabEstadistica) {
+                AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
 
-
-
-            } ;
+            } else if(newValue == tabEmpresa) {
+                AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
+                tEmpresas.getSelectionModel().clearSelection();
+                tEmpresas.getItems().clear();
+                cargarEmpresasEnTabla(datosEmpresa);
+            }
 
 
 
@@ -329,12 +383,35 @@ public class ListadoController implements Initializable {
             SceneNavegator.navigateToInjection("Candidatura-view.fxml", "Detalle de Oferta");
         }
     }
+    @FXML
+    private void verEmpresa() {
+        Empresa seleccionada = tEmpresas.getSelectionModel().getSelectedItem();
+        if (seleccionada != null) {
+            AppContext.getInstance().put(ContextKeys.SELECCIONADO, seleccionada);
+            SceneNavegator.navigateToInjection("empresa-view.fxml", "Detalle de Empresa");
+        }
+    }
 
     /**
      * Configura las columnas de la tabla de candidaturas.
      */
     private void configurarColumnas() {
 
+        cIdEmp.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getId() != null ? String.valueOf(cell.getValue().getId()) : ""
+        ));
+        cNombreEmpresa.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getNombre() != null ? String.valueOf(cell.getValue().getNombre()) : ""
+        ));
+        cSector.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getSector() != null ? String.valueOf(cell.getValue().getSector()) : ""
+        ));
+        cWeb.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getWeb() != null ? String.valueOf(cell.getValue().getWeb()) : ""
+        ));
+        cFechaRegistro.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getFechaRegistro() != null ? String.valueOf(cell.getValue().getFechaRegistro()) : ""
+        ));
         cId.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getId() != null ? String.valueOf(cell.getValue().getId()) : ""
         ));
@@ -392,7 +469,9 @@ public class ListadoController implements Initializable {
     public void cargarOfertasEnTabla(List<Oferta> ofertas) {
         tCandidaturas.getItems().setAll(ofertas);
     }
-
+    public void cargarEmpresasEnTabla(List<Empresa> empresas) {
+        tEmpresas.getItems().setAll(empresas);
+    }
     /**
      * Abre la vista de filtrado de candidaturas.
      *
@@ -442,8 +521,50 @@ public class ListadoController implements Initializable {
                 oo.eliminarConDependencias(seleccionada.getId());
             }
             AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
-            SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
+
+        }
+    }
+    @FXML
+    void eliminarEmpresa(ActionEvent event) {
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText("Eliminar Empresa");
+        confirmacion.setContentText("¿Se van a eliminar la empresa y sus contactos?");
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            Empresa seleccionada = tEmpresas.getSelectionModel().getSelectedItem();
+            if (seleccionada != null) {
+                esv.eliminar(seleccionada.getId());
+            }
+            AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
+
         }
     }
 
+    public void onClickNuevaEmpresa(ActionEvent actionEvent) {
+        SceneNavegator.navigateToInjection("crearempresa-view.fxml","Añadir");
+    }
+
+    public void onCrear(ActionEvent actionEvent) {
+        if(tabpanelmain.getSelectionModel().getSelectedItem() == tabEmpresa) {
+            onClickNuevaEmpresa(actionEvent);
+        }else if(tabpanelmain.getSelectionModel().getSelectedItem() == tabCandidaturas) {
+            onClickNueva(actionEvent);
+        }
+    }
+
+    public void Ver(ActionEvent actionEvent) {
+        if(tabpanelmain.getSelectionModel().getSelectedItem() == tabEmpresa) {
+            verEmpresa();
+        }else if(tabpanelmain.getSelectionModel().getSelectedItem() == tabCandidaturas) {
+            verCandidatura();
+        }
+    }
+
+    public void Eliminar(ActionEvent actionEvent) {
+        if(tabpanelmain.getSelectionModel().getSelectedItem() == tabEmpresa) {
+            eliminarEmpresa(actionEvent);
+        }else if(tabpanelmain.getSelectionModel().getSelectedItem() == tabCandidaturas) {
+           eliminarCandidatura(actionEvent);
+        }
+    }
 }

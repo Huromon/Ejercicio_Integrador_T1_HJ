@@ -1,6 +1,8 @@
 package com.tracker.business;
 
 import com.tracker.data.entity.Empresa;
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,7 +20,7 @@ public interface EmpresaService {
      * @param web    sitio web de la empresa.
      * @return la empresa creada con su identificador asignado.
      */
-    Empresa crear(String nombre, String sector, String web);
+    Empresa crear(String nombre, String sector, String web , LocalDate registro);
 
     /**
      * Modifica los datos de una empresa existente.
