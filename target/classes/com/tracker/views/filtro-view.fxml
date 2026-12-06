@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.ComboBox?>
 <BorderPane stylesheets="/style.css" xmlns="http://javafx.com" xmlns:fx="http://javafx.com" fx:controller="com.tracker.controllers.FiltroController">
    <center>
       <VBox styleClass="contenedor-formulario">
@@ -23,7 +24,7 @@
             <HBox styleClass="fila-dato">
                <children>
                   <Label text="Empresa" />
-                  <TextField fx:id="textfieldEmpresa" />
+                  <ComboBox fx:id="inpEmpresa" editable="true" promptText="Nombre de la empresa" />
                </children>
             </HBox>
             <HBox styleClass="fila-dato">

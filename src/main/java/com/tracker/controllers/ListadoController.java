@@ -1,13 +1,11 @@
 package com.tracker.controllers;
 
+import com.tracker.business.EstadisticaService;
 import com.tracker.business.OfertaService;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
-import com.tracker.data.entity.Empresa;
-import com.tracker.data.entity.Estado;
-import com.tracker.data.entity.FiltroOferta;
-import com.tracker.data.entity.Oferta;
+import com.tracker.data.entity.*;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -31,6 +29,7 @@ import java.util.*;
  * Controlador de la vista principal con el listado de candidaturas.
  */
 public class ListadoController implements Initializable {
+
     @FXML
     private TabPane tabpanelmain;
     @FXML
@@ -83,12 +82,12 @@ public class ListadoController implements Initializable {
     private PieChart pChartEmpresas;
 
     @FXML
-    private PieChart pChartEstados;
+    private PieChart pChartAceptadas;
 
     @FXML
     private BorderPane fondo;
     private OfertaService oo;
-
+    private EstadisticaService eos;
     /**
      * Crea el controlador del listado.
      */
@@ -105,7 +104,7 @@ public class ListadoController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         oo = (OfertaService) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
-
+        eos = (EstadisticaService)  AppContext.getInstance().get(ContextKeys.ESTADISTICA_SERVICE);
         boolean filtrando = Boolean.TRUE.equals(AppContext.getInstance().get(ContextKeys.FILTRA));
         Object guardadas = AppContext.getInstance().get(ContextKeys.OFERTAS_FILTRADAS);
         List<Oferta> datos = filtrando && guardadas instanceof List<?> l
@@ -137,6 +136,8 @@ public class ListadoController implements Initializable {
                 tCandidaturas.getSelectionModel().clearSelection();
             }
         });
+        calcularEmpresas();
+        calcularAceptada();
 
         cargarOfertasEnTabla(datos);
         btnQuitarFiltro.setVisible(filtrando);
@@ -158,9 +159,9 @@ public class ListadoController implements Initializable {
                 tCandidaturas.getItems().clear();
                 cargarOfertasEnTabla(datos);
 
+
             } else if (newValue == tabEstadistica) {
-                calcularEstados();
-                calcularEmpresas();
+
 
 
             } ;
@@ -175,41 +176,42 @@ public class ListadoController implements Initializable {
 
 
     }
+
+    /**
+     * Rellena el gráfico de empresas con el número total de ofertas de cada una.
+     */
     private void calcularEmpresas() {
-        ObservableList<PieChart.Data> dat =  FXCollections.observableArrayList();
-        for (Empresa e : oo2.listarTodas()) {
-            dat.add( new PieChart.Data(e.getNombre(), (long) oo.filtrar(new FiltroOferta(e.getNombre(), null, null, null, null, null, "")).size()));
+        ObservableList<PieChart.Data> datos = FXCollections.observableArrayList();
+        for (OfertasPorEmpresa empresa : eos.ofertasPorEmpresa()) {
+            String etiqueta = String.format("%s (%d)", empresa.empresa(), empresa.total());
+            datos.add(new PieChart.Data(etiqueta, empresa.total()));
         }
+        pChartEmpresas.setData(datos);
 
-        double total = 0;
-        for (PieChart.Data d : dat) {
-            total += d.getPieValue();
-        }
-        for (PieChart.Data d : dat) {
-            double porcentaje = (d.getPieValue() / total) * 100;
-            String etiquetaConPorcentaje = String.format("%s (%.1f%%)", d.getName(), porcentaje);
-            d.setName(etiquetaConPorcentaje);
-        }
-
-        pChartEmpresas.setData(dat);
     }
-    private void calcularEstados() {
-        ObservableList<PieChart.Data> dat =  FXCollections.observableArrayList();
-        for (Estado e : Estado.values()) {
-            dat.add( new PieChart.Data(e.name(), (long) oo.filtrar(new FiltroOferta(null, e, null, null, null, null, "")).size()));
+    private void calcularAceptada() {
+        ObservableList<PieChart.Data> datos = FXCollections.observableArrayList();
+        for (ResumenEstado e : eos.resumenEstados()) {
+            String p = String.valueOf(e.porcentaje());
+            p = p.replace("%", "%%");
+            datos.add(new PieChart.Data((e.estado().name()+" / " + p+"%" ), e.total()));
         }
-        double total = 0;
-        for (PieChart.Data d : dat) {
-        total += d.getPieValue();
-         }
-        for (PieChart.Data d : dat) {
-        double porcentaje = (d.getPieValue() / total) * 100;
-        String etiquetaConPorcentaje = String.format("%s (%.1f%%)", d.getName(), porcentaje);
-        d.setName(etiquetaConPorcentaje);
-         }
+        pChartAceptadas.setData(datos);
+        for (PieChart.Data seccion : pChartAceptadas.getData()) {
 
-        pChartEstados.setData(dat);
+
+
+            if (seccion.getName().startsWith("ACEPTADA")) {
+                seccion.getNode().setStyle("-fx-pie-color: #6ab659;"); // Morado
+            }else{
+                seccion.getNode().setStyle("-fx-pie-color: #e10e27");
+            }
+
+        }
+
     }
+
+
 
     @FXML
     private void verCandidatura() {

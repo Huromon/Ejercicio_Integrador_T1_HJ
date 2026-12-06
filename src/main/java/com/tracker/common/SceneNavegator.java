@@ -11,11 +11,15 @@ import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Utilidad para cambiar la escena mostrada en la ventana principal de la aplicación.
  */
 public class SceneNavegator {
+
+    private static final Logger LOGGER = Logger.getLogger(SceneNavegator.class.getName());
 
     /** Escena principal sobre la que se realizan las navegaciones. */
     private static Stage stage;
@@ -68,21 +72,49 @@ public class SceneNavegator {
             stage.setTitle(title);
             stage.setScene(scene);
         } catch (IOException e) {
+
             mostrarError(fxml, e);
+
         }
     }
 
     /**
      * Muestra un diálogo de error cuando no se puede cargar una vista.
+     * <p>
+     * JavaFX envuelve los fallos de los controladores en una {@link IOException},
+     * por lo que se muestra la causa raíz para no ocultar el error real.
+     * </p>
      *
      * @param fxml nombre del archivo FXML que no se pudo cargar.
      * @param e    excepción producida al cargar la vista.
      */
     private static void mostrarError(String fxml, IOException e) {
+        LOGGER.log(Level.SEVERE, "No se pudo cargar la vista " + fxml, e);
+
+        Throwable causa = causaRaiz(e);
+        String mensaje = causa.getMessage();
+        String detalle = mensaje == null || mensaje.isBlank()
+                ? causa.getClass().getSimpleName()
+                : causa.getClass().getSimpleName() + ": " + mensaje;
+
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Error");
         alert.setHeaderText("No se pudo cargar la vista");
-        alert.setContentText(fxml + "\n" + e.getMessage());
+        alert.setContentText(fxml + "\n" + detalle);
         alert.showAndWait();
+    }
+
+    /**
+     * Recorre la cadena de causas hasta encontrar el origen del error.
+     *
+     * @param error excepción de la que se quiere obtener la causa raíz.
+     * @return la causa raíz de la excepción.
+     */
+    private static Throwable causaRaiz(Throwable error) {
+        Throwable causa = error;
+        while (causa.getCause() != null && causa.getCause() != causa) {
+            causa = causa.getCause();
+        }
+        return causa;
     }
 }

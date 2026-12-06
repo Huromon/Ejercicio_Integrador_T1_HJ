@@ -1,9 +1,11 @@
 package com.tracker.controllers;
 
+import com.tracker.business.EmpresaService;
 import com.tracker.business.OfertaService;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
+import com.tracker.data.entity.Empresa;
 import com.tracker.data.entity.Estado;
 import com.tracker.data.entity.FiltroOferta;
 import com.tracker.data.entity.Oferta;
@@ -11,10 +13,7 @@ import com.tracker.data.entity.Oferta;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 
 import java.math.BigDecimal;
 import java.net.URL;
@@ -25,6 +24,7 @@ import java.util.ResourceBundle;
  * Controlador de la vista de filtrado de candidaturas.
  */
 public class FiltroController implements Initializable {
+    public ComboBox<String> inpEmpresa;
     @FXML
     private Button btnCancelar;
 
@@ -51,6 +51,7 @@ public class FiltroController implements Initializable {
 
     @FXML
     private TextField textfieldTitulo;
+    private EmpresaService empresaService;
 
     /**
      * Inicializa los componentes de la vista una vez cargada.
@@ -60,8 +61,12 @@ public class FiltroController implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        empresaService = (EmpresaService) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE);
         dateFechaMax.setDisable(true);
         inpSalarioMax.setDisable(true);
+        for (Empresa e : empresaService.listarTodas()) {
+            inpEmpresa.getItems().add(e.getNombre());
+        }
         choiceboxEstado.getItems().addAll(
                 "Cualquiera",
                 "Pendiente",
@@ -145,7 +150,7 @@ public class FiltroController implements Initializable {
      */
     @FXML
     public void onClickFiltrar(ActionEvent actionEvent) {
-        String empresa = text(field(textfieldEmpresa));
+        String empresa = inpEmpresa.getValue();
         Estado estado = choiceboxEstado.getValue() == null
                 || choiceboxEstado.getValue().equals("Cualquiera")
                 ? null : Estado.desdeTexto(choiceboxEstado.getValue());

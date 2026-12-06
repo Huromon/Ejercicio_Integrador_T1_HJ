@@ -63,8 +63,8 @@
                            <content>
                               <FlowPane prefHeight="463.0" prefWidth="774.0">
                                  <children>
-                                    <PieChart fx:id="pChartEstados" prefHeight="494.0" prefWidth="383.0" title="Estados" />
-                                    <PieChart fx:id="pChartEmpresas" prefHeight="400.0" prefWidth="390.0" title="Empresas" />
+                                    <PieChart fx:id="pChartAceptadas" title="Aceptadas" />
+                                    <PieChart fx:id="pChartEmpresas" title="Empresas" />
                                  </children>
                               </FlowPane>
                            </content>
