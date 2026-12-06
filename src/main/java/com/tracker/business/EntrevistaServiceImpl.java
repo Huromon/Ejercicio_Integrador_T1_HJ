@@ -6,6 +6,7 @@ import com.tracker.data.TransaccionManager;
 import com.tracker.data.entity.Entrevista;
 import com.tracker.data.entity.EntrevistaDetalle;
 import com.tracker.data.entity.Estado;
+import com.tracker.data.entity.Oferta;
 import com.tracker.data.repository.EntrevistaRepository;
 import com.tracker.data.repository.OfertaRepository;
 import com.tracker.exception.NoEncontradoException;
@@ -52,17 +53,19 @@ public class EntrevistaServiceImpl implements EntrevistaService {
      */
     @Override
     public Entrevista registrar(Integer idOferta, LocalDate fecha, String tipo, String notas, String resultado) {
-        if (idOferta == null || ofertaRepository.buscarPorId(idOferta).isEmpty()) {
+        if (idOferta == null) {
             throw new ValidacionException("La entrevista debe asociarse a una oferta existente.");
         }
         if (fecha == null) {
             throw new ValidacionException("La fecha de la entrevista es obligatoria.");
         }
-        return transaccionManager.ejecutarEnTransaccion(conn -> {
-            Entrevista nueva = new Entrevista(null, idOferta, fecha, tipo, notas, resultado);
-            Entrevista guardada = entrevistaRepository.guardar(nueva, conn);
+        return transaccionManager.ejecutarEnTransaccion(entityManager -> {
+            Oferta oferta = ofertaRepository.buscarPorId(idOferta, entityManager)
+                    .orElseThrow(() -> new ValidacionException("La entrevista debe asociarse a una oferta existente."));
+            Entrevista nueva = new Entrevista(null, oferta, fecha, tipo, notas, resultado);
+            Entrevista guardada = entrevistaRepository.guardar(nueva, entityManager);
 
-            ofertaRepository.cambiarEstado(idOferta, Estado.ENTREVISTA, conn);
+            ofertaRepository.cambiarEstado(idOferta, Estado.ENTREVISTA, entityManager);
             return guardada;
         });
     }
@@ -85,7 +88,7 @@ public class EntrevistaServiceImpl implements EntrevistaService {
             throw new ValidacionException("La fecha de la entrevista es obligatoria.");
         }
         return entrevistaRepository.actualizar(new Entrevista(
-                existente.id(), existente.idOferta(), fecha, tipo, notas, resultado));
+                existente.getId(), existente.getOferta(), fecha, tipo, notas, resultado));
     }
 
     /**

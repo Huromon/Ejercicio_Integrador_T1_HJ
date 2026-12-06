@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS OFERTA (
     fechaPostulacion DATE NOT NULL,
     enlace VARCHAR(500),
     salario DECIMAL(10,2),
-    notas TEXT,
     FOREIGN KEY (id_empresa) REFERENCES EMPRESA(id)
 );
 
@@ -30,4 +29,24 @@ CREATE TABLE IF NOT EXISTS ENTREVISTA (
     notas TEXT,
     resultado VARCHAR(50),
     FOREIGN KEY (id_oferta) REFERENCES OFERTA(id)
+);
+
+CREATE TABLE IF NOT EXISTS NOTA (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_oferta INT NOT NULL,
+    contenido TEXT,
+    fecha DATE NOT NULL,
+    FOREIGN KEY (id_oferta) REFERENCES OFERTA(id)
+);
+
+CREATE TABLE IF NOT EXISTS CONTACTO (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    email VARCHAR(120),
+    telefono VARCHAR(30),
+    id_empresa INT NOT NULL,
+    puesto VARCHAR(80),
+    fechaContacto DATE,
+    notas TEXT,
+    FOREIGN KEY (id_empresa) REFERENCES EMPRESA(id)
 );

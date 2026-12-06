@@ -16,4 +16,14 @@ public class ConfiguracionException extends TrackerException {
     public ConfiguracionException(String mensaje) {
         super(mensaje);
     }
+
+    /**
+     * Crea la excepción con un mensaje descriptivo y la causa original.
+     *
+     * @param mensaje descripción del error.
+     * @param causa   excepción que provocó el error.
+     */
+    public ConfiguracionException(String mensaje, Throwable causa) {
+        super(mensaje, causa);
+    }
 }

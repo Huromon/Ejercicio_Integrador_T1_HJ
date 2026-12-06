@@ -21,11 +21,10 @@ public interface OfertaService {
      * @param fechaPostulacion  fecha de postulación.
      * @param enlace            enlace a la oferta.
      * @param salario           salario ofrecido.
-     * @param notas             notas sobre la oferta.
      * @return la oferta creada con su identificador asignado.
      */
     Oferta crear(Integer idEmpresa, String titulo, String descripcion, Estado estado,
-                 LocalDate fechaPostulacion, String enlace, BigDecimal salario, String notas);
+                 LocalDate fechaPostulacion, String enlace, BigDecimal salario);
 
     /**
      * Filtra ofertas por cualquier combinación de empresa, estado, salario, fechas y texto.
