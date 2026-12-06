@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.chart.StackedBarChart?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
@@ -12,8 +15,8 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.tracker.controllers.ListadoController">
    <center>
@@ -58,18 +61,26 @@
             <Tab fx:id="tabEstadistica" closable="false" text="Estadisticas">
               <content>
                   <BorderPane>
-                     <center>
-                        <ScrollPane BorderPane.alignment="CENTER">
+                     <right>
+                        <ScrollPane prefHeight="487.0" prefWidth="774.0" BorderPane.alignment="CENTER">
                            <content>
-                              <FlowPane prefHeight="463.0" prefWidth="774.0">
+                              <VBox>
                                  <children>
-                                    <PieChart fx:id="pChartAceptadas" title="Aceptadas" />
-                                    <PieChart fx:id="pChartEmpresas" title="Empresas" />
+                                    <PieChart fx:id="pChartEmpresas" prefHeight="378.0" prefWidth="750.0" title="Empresas" />
+                                    <PieChart fx:id="pChartAceptadas" prefHeight="400.0" prefWidth="750.0" title="Aceptadas" />
+                                    <StackedBarChart fx:id="graficoMes">
+                                        <xAxis>
+                                            <CategoryAxis fx:id="ejeX" label="Años" side="BOTTOM" />
+                                        </xAxis>
+                                        <yAxis>
+                                            <NumberAxis fx:id="ejeY" label="Cantidad" side="LEFT" />
+                                        </yAxis>
+                                    </StackedBarChart>
                                  </children>
-                              </FlowPane>
+                              </VBox>
                            </content>
                         </ScrollPane>
-                     </center>
+                     </right>
                   </BorderPane>
               </content>
             </Tab>

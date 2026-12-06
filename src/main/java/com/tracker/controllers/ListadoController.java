@@ -13,23 +13,32 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.chart.PieChart;
-import javafx.scene.chart.StackedBarChart;
+import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.chart.BarChart;
 import javafx.scene.control.Tab;
+import javafx.scene.layout.StackPane;
 import lombok.Data;
 
 import java.net.URL;
+import java.time.LocalDate;
+import java.time.Month;
+import java.time.format.TextStyle;
 import java.util.*;
 
 /**
  * Controlador de la vista principal con el listado de candidaturas.
  */
 public class ListadoController implements Initializable {
-
+    @FXML
+    private StackedBarChart<String, Number> graficoMes;
+    @FXML
+    private CategoryAxis ejeX;
+    @FXML
+    private NumberAxis ejeY;
+    @FXML
+    private PieChart pChartmesPostulacion;
     @FXML
     private TabPane tabpanelmain;
     @FXML
@@ -138,6 +147,7 @@ public class ListadoController implements Initializable {
         });
         calcularEmpresas();
         calcularAceptada();
+        calcularMes();
 
         cargarOfertasEnTabla(datos);
         btnQuitarFiltro.setVisible(filtrando);
@@ -189,12 +199,110 @@ public class ListadoController implements Initializable {
         pChartEmpresas.setData(datos);
 
     }
+    private void calcularMes() {
+        graficoMes.getData().clear();
+        graficoMes.setAnimated(false);
+
+        Map<Integer, Map<Integer, Integer>> conteoPorMesYAnio = new TreeMap<>();
+        Map<Integer, Integer> totalPorAnio = new TreeMap<>();
+
+        for (Oferta e : oo.listarTodas()) {
+            if (e.getFechaPostulacion() != null) {
+                int anio = e.getFechaPostulacion().getYear();
+                int mesNum = e.getFechaPostulacion().getMonthValue();
+
+                conteoPorMesYAnio
+                        .computeIfAbsent(mesNum, k -> new HashMap<>())
+                        .merge(anio, 1, Integer::sum);
+
+                totalPorAnio.merge(anio, 1, Integer::sum);
+            }
+        }
+
+        ObservableList<String> categoriasAnios = FXCollections.observableArrayList();
+        for (Map.Entry<Integer, Integer> entry : totalPorAnio.entrySet()) {
+            categoriasAnios.add("Año: " + entry.getKey() + " (Total: " + entry.getValue() + ")");
+        }
+        ejeX.setCategories(categoriasAnios);
+
+        Locale espanol = Locale.forLanguageTag("es-ES");
+
+        for (Map.Entry<Integer, Map<Integer, Integer>> entradaMes : conteoPorMesYAnio.entrySet()) {
+            int mesNum = entradaMes.getKey();
+            Map<Integer, Integer> datosPorAnio = entradaMes.getValue();
+
+            XYChart.Series<String, Number> series = new XYChart.Series<>();
+
+            String nombreMes = Month.of(mesNum).getDisplayName(TextStyle.FULL, espanol);
+            nombreMes = nombreMes.substring(0, 1).toUpperCase() + nombreMes.substring(1);
+            series.setName(nombreMes);
+
+            for (Map.Entry<Integer, Integer> entryAnio : totalPorAnio.entrySet()) {
+                int anio = entryAnio.getKey();
+                int totalAnio = entryAnio.getValue();
+
+                String etiquetaX = "Año: " + anio + " (Total: " + totalAnio + ")";
+                int totalMes = datosPorAnio.getOrDefault(anio, 0);
+
+                XYChart.Data<String, Number> dato = new XYChart.Data<>(etiquetaX, totalMes);
+                series.getData().add(dato);
+            }
+
+            graficoMes.getData().add(series);
+
+            for (XYChart.Data<String, Number> dato : series.getData()) {
+                int valor = dato.getYValue().intValue();
+
+                if (valor > 0 && dato.getNode() instanceof StackPane barraNodo) {
+                    Label etiquetaValor = new Label(String.valueOf(valor));
+                    etiquetaValor.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 11px;");
+
+                    barraNodo.getChildren().add(etiquetaValor);
+
+                    Tooltip.install(barraNodo, new Tooltip(series.getName() + ": " + valor));
+                }
+            }
+        }
+    }
+
+
+    /**
+   comando antiguo
+    private void calcularMes() {
+        ObservableList<String> datos = FXCollections.observableArrayList();
+        Set<String> años = new HashSet<>();
+        for ( Oferta e : oo.listarTodas()) {
+            años.add("Año:" + e.getFechaPostulacion().getYear());
+        }
+        datos.addAll(años);
+        ejeX.setCategories(datos);
+        Set<Number> mes = new HashSet<>();
+        for ( Oferta e : oo.listarTodas() ) {
+            mes.add(e.getFechaPostulacion().getMonth().getValue());
+            System.out.println(e.getFechaPostulacion().getMonth().getValue());
+        }
+        for ( Number mm : mes ) {
+             XYChart.Series series = new XYChart.Series();
+             series.setName((Month.of(mm.intValue())).toString());
+             for(String a : datos) {
+                 series.getData().add(new XYChart.Data(a,mm));
+             }
+             graficoMes.getData().add(series);
+
+
+        }
+
+
+
+
+
+    }
+     */
     private void calcularAceptada() {
         ObservableList<PieChart.Data> datos = FXCollections.observableArrayList();
         for (ResumenEstado e : eos.resumenEstados()) {
-            String p = String.valueOf(e.porcentaje());
-            p = p.replace("%", "%%");
-            datos.add(new PieChart.Data((e.estado().name()+" / " + p+"%" ), e.total()));
+            String etiqueta = String.format("%s (%d)", e.estado().name(), e.total());
+            datos.add(new PieChart.Data(etiqueta, e.total()));
         }
         pChartAceptadas.setData(datos);
         for (PieChart.Data seccion : pChartAceptadas.getData()) {
