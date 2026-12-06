@@ -319,39 +319,6 @@ public class ListadoController implements Initializable {
         }
     }
 
-
-    /**
-   comando antiguo
-    private void calcularMes() {
-        ObservableList<String> datos = FXCollections.observableArrayList();
-        Set<String> años = new HashSet<>();
-        for ( Oferta e : oo.listarTodas()) {
-            años.add("Año:" + e.getFechaPostulacion().getYear());
-        }
-        datos.addAll(años);
-        ejeX.setCategories(datos);
-        Set<Number> mes = new HashSet<>();
-        for ( Oferta e : oo.listarTodas() ) {
-            mes.add(e.getFechaPostulacion().getMonth().getValue());
-            System.out.println(e.getFechaPostulacion().getMonth().getValue());
-        }
-        for ( Number mm : mes ) {
-             XYChart.Series series = new XYChart.Series();
-             series.setName((Month.of(mm.intValue())).toString());
-             for(String a : datos) {
-                 series.getData().add(new XYChart.Data(a,mm));
-             }
-             graficoMes.getData().add(series);
-
-
-        }
-
-
-
-
-
-    }
-     */
     private void calcularAceptada() {
         ObservableList<PieChart.Data> datos = FXCollections.observableArrayList();
         for (ResumenEstado e : eos.resumenEstados()) {
@@ -521,8 +488,9 @@ public class ListadoController implements Initializable {
                 oo.eliminarConDependencias(seleccionada.getId());
             }
             AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
-
+            SceneNavegator.navigateToInjection("main-view.fxml","Paguina Principal");
         }
+
     }
     @FXML
     void eliminarEmpresa(ActionEvent event) {
@@ -536,7 +504,8 @@ public class ListadoController implements Initializable {
                 esv.eliminar(seleccionada.getId());
             }
             AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
-
+            SceneNavegator.navigateToInjection("main-view.fxml","Paguina Principal");
+            tabpanelmain.getSelectionModel().select(1);
         }
     }
 

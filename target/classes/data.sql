@@ -61,3 +61,25 @@ INSERT INTO ENTREVISTA (id_oferta, fecha, tipo, notas, resultado) VALUES
 (13, '2026-10-22', 'Técnica', 'Arquitectura compleja', 'APTO'),
 (16, '2026-10-12', 'Técnica', 'Python avanzado', 'PENDIENTE'),
 (20, '2026-10-12', 'Técnica', 'Python avanzado', 'PENDIENTE');
+
+INSERT INTO CONTACTO (nombre, email, telefono, id_empresa, puesto, fechaContacto, notas) VALUES
+('Laura Martínez', 'laura.martinez@nttdata.com', '600111001', 1, 'Talent Acquisition Specialist', '2026-09-02', 'Contacto inicial para posición backend'),
+('Carlos Gómez', 'carlos.gomez@nttdata.com', '600111002', 1, 'Engineering Manager', '2026-09-15', 'Realizó la primera entrevista técnica'),
+('Marta Ruiz', 'marta.ruiz@nttdata.com', '600111003', 1, 'HR Business Partner', '2026-10-13', 'Seguimiento de candidatura y oferta'),
+('Ana López', 'ana.lopez@accenture.com', '600222001', 2, 'Recruiter', '2026-09-11', 'Gestiona procesos de selección junior'),
+('Javier Torres', 'javier.torres@accenture.com', '600222002', 2, 'Tech Lead', '2026-10-21', 'Contacto para entrevista de arquitectura'),
+('Elena Sánchez', 'elena.sanchez@accenture.com', '600222003', 2, 'People Advisor', '2026-09-29', 'Apoyo en proceso de incorporación'),
+('Diego Fernández', 'diego.fernandez@indra.es', '600333001', 3, 'Responsable de Selección', '2026-09-13', 'Referencia para vacantes Java'),
+('Patricia Navarro', 'patricia.navarro@indra.es', '600333002', 3, 'QA Manager', '2026-10-03', 'Contacto del equipo de calidad'),
+('Sergio Morales', 'sergio.morales@mercadona.es', '600444001', 4, 'Recruiter IT', '2026-09-23', 'Publicó la oferta de Flutter'),
+('Lucía Herrera', 'lucia.herrera@mercadona.es', '600444002', 4, 'Data Team Lead', '2026-10-06', 'Contacto para proceso de Data Analyst'),
+('Raúl Jiménez', 'raul.jimenez@deloitte.es', '600555001', 5, 'HR Consultant', '2026-09-19', 'Primer contacto por LinkedIn'),
+('Carmen Vidal', 'carmen.vidal@deloitte.es', '600555002', 5, 'Delivery Manager', '2026-10-09', 'Feedback tras proceso de selección'),
+('Pablo Ortega', 'pablo.ortega@telefonica.com', '600666001', 6, 'Talent Manager', '2026-10-09', 'Coordina entrevistas para Data Analyst'),
+('Irene Castro', 'irene.castro@telefonica.com', '600666002', 6, 'Senior Data Engineer', '2026-10-15', 'Entrevistadora técnica'),
+('Alberto Ramos', 'alberto.ramos@techcorp.com', '600777001', 7, 'CTO', '2026-10-26', 'Contacto directo para puesto Java'),
+('Nuria Gil', 'nuria.gil@techcorp.com', '600777002', 7, 'Office Manager', '2026-10-27', 'Gestiona comunicaciones administrativas'),
+('Hugo Serrano', 'hugo.serrano@startupx.com', '600888001', 8, 'Co-founder', '2026-10-26', 'Contacto principal de la startup'),
+('Beatriz Molina', 'beatriz.molina@startupx.com', '600888002', 8, 'Product Manager', '2026-10-28', 'Define perfil backend buscado'),
+('Daniel Vega', 'daniel.vega@corp.com', '600999001', 9, 'HR Generalist', '2026-10-25', 'Recibió la candidatura general'),
+('Silvia Peña', 'silvia.pena@corp.com', '600999002', 9, 'Operations Manager', '2026-10-29', 'Contacto para seguimiento del proceso');
