@@ -36,6 +36,7 @@ public class Entrevista {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_oferta", nullable = false)
+    @ToString.Exclude
     private Oferta oferta;
 
     @Column(nullable = false)

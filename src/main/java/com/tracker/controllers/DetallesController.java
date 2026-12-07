@@ -16,9 +16,13 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 
 import java.net.URL;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
+
+
 
 /**
  * Controlador de la vista con el detalle de una candidatura.
@@ -86,22 +90,22 @@ public class DetallesController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         oo = (OfertaService)  AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
-
+        oferta = (Oferta) AppContext.getInstance().get(ContextKeys.SELECCIONADO);
+        System.out.println(oferta.toString());
         entrevistaService = (EntrevistaService) AppContext.getInstance().get(ContextKeys.ENTREVISTA_SERVICE);
         if (entrevistaService == null) {
-            entrevistaService = (EntrevistaService) AppContext.getInstance().get("entrevistaService");
+            entrevistaService = (EntrevistaService) AppContext.getInstance().get(ContextKeys.ENTREVISTA_SERVICE);
         }
 
         btnEliminarEntrevista.setDisable(true);
-        configurarCeldasEntrevistas();
+        configurarCeldasOferta();
+        configurarCeldasLista();
+        cargarEntrevistas();
 
-        if (oferta != null && entrevistaService != null) {
-         //   cargarEntrevistas();
-        }
 
         listEntrevistas.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
-                AppContext.getInstance().put("entrevistaSeleccionada", newVal);
+                AppContext.getInstance().put(ContextKeys.ETREVISTA_SELECIONADO, newVal);
                 btnEliminarEntrevista.setDisable(false);
             } else {
                 btnEliminarEntrevista.setDisable(true);
@@ -121,12 +125,61 @@ public class DetallesController implements Initializable {
             }
 
             if (!clicProtegido) {
-                AppContext.getInstance().put("entrevistaSeleccionada", null);
+                AppContext.getInstance().put(ContextKeys.ETREVISTA_SELECIONADO, null);
                 listEntrevistas.getSelectionModel().clearSelection();
                 btnEliminarEntrevista.setDisable(true);
             }
         });
     }
+
+    private void configurarCeldasLista() {
+        DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        listEntrevistas.setCellFactory(param -> new ListCell<Entrevista>() {
+            @Override
+            protected void updateItem(Entrevista e, boolean empty) {
+                super.updateItem(e, empty);
+                if (empty || e == null) {
+                    setText(null);
+                } else {
+                    String ofertaTitulo = (oferta != null && oferta.getTitulo() != null)
+                            ? oferta.getTitulo()
+                            : (e.getOferta() != null && e.getOferta().getTitulo() != null ? e.getOferta().getTitulo() : "Sin oferta");
+                    String fecha = e.getFecha() != null ? e.getFecha().format(formatoFecha) : LocalDate.now().format(formatoFecha);
+                    String tipo = (e.getTipo() != null && !e.getTipo().isBlank()) ? e.getTipo() : "Sin tipo";
+                    String resultado = (e.getResultado() != null && !e.getResultado().isBlank()) ? e.getResultado() : "Sin resultado";
+
+                    setText(String.format(
+                            "Oferta: %s | Fecha: %s | Tipo: %s | Resultado: %s",
+                            ofertaTitulo, fecha, tipo, resultado
+                    ));
+                }
+            }
+        });
+    }
+
+
+    private void cargarEntrevistas() {
+        listEntrevistas.getItems().clear();
+        if (oferta != null && entrevistaService != null) {
+            List<EntrevistaDetalle> entrevistas = entrevistaService.listarPorOferta(oferta.getId());
+
+
+            if (entrevistas != null) {
+                for(EntrevistaDetalle entrevista : entrevistas) {
+                entrevistaService.buscarPorId(entrevista.id());
+                if (entrevistaService.buscarPorId(entrevista.id()).isPresent()){
+                    Optional<Entrevista> entr = null;
+                        entr =    entrevistaService.buscarPorId(entrevista.id());
+                    listEntrevistas.getItems().add(entr.get());
+                }
+                }
+
+            }
+        }
+    }
+
+
     @FXML
     void onAceptada (ActionEvent event){
         radAceptada.setSelected(true);
@@ -266,7 +319,7 @@ public class DetallesController implements Initializable {
     /**
      * Muestra Oferta, Fecha, Tipo y Resultado ignorando ID y Notas.
      */
-    private void configurarCeldasEntrevistas() {
+    private void configurarCeldasOferta() {
         DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 
@@ -287,6 +340,24 @@ public class DetallesController implements Initializable {
             radEntrevista.setSelected(false);
             radPendiennte.setSelected(false);
             radRechazada.setSelected(false);
+            switch (oferta.getId().toString()) {
+                case "ACEPTADA":
+                    radAceptada.setSelected(true);
+                    break;
+                case "RECHAZADA":
+                    radRechazada.setSelected(true);
+                    break;
+                case "ENTREVISTA":
+                    radEntrevista.setSelected(true);
+                    break;
+                case "PENDIENTE":
+                    radPendiennte.setSelected(true);
+                    break;
+                default:
+                    radPendiennte.setSelected(true);
+            };
+
+
 
            
 
@@ -300,6 +371,25 @@ public class DetallesController implements Initializable {
     }
 
     public void onClickEliminarEntrevista(ActionEvent actionEvent) {
-        
+        Entrevista seleccionado = listEntrevistas.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            seleccionado = (Entrevista) AppContext.getInstance().get(ContextKeys.ETREVISTA_SELECIONADO);
+        }
+
+        if (seleccionado != null) {
+            try {
+                entrevistaService.eliminar(seleccionado.getId());
+
+                AppContext.getInstance().put(ContextKeys.ETREVISTA_SELECIONADO, null);
+                listEntrevistas.getSelectionModel().clearSelection();
+                listEntrevistas.getItems().clear();
+
+                btnEliminarEntrevista.setDisable(true);
+                configurarCeldasOferta();
+                cargarEntrevistas();
+            } catch (Exception e) {
+
+            }
+        }
     }
 }

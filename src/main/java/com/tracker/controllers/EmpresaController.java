@@ -44,7 +44,7 @@ public class EmpresaController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         contactoService = (ContactoService) AppContext.getInstance().get(ContextKeys.CONTACTO_SERVICE);
         if (contactoService == null) {
-            contactoService = (ContactoService) AppContext.getInstance().get("contactoService");
+            contactoService = (ContactoService) AppContext.getInstance().get(ContextKeys.CONTACTO_SERVICE);
         }
 
         btnEliminarContacto.setDisable(true);

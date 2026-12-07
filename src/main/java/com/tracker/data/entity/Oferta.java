@@ -43,6 +43,7 @@ public class Oferta {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_empresa", nullable = false)
+    @ToString.Exclude
     private Empresa empresa;
 
     @Column(nullable = false, length = 150)
@@ -71,6 +72,7 @@ public class Oferta {
     @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude
     private List<Nota> notas = new ArrayList<>();
+
 
     /**
      * Crea una oferta con sus datos básicos.
