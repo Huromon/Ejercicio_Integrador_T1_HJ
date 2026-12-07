@@ -13,6 +13,7 @@ module EjercicioIntegrador {
     requires java.net.http;
     requires jakarta.persistence;
     requires org.hibernate.orm.core;
+    requires java.desktop;
 
     opens com.tracker.presentation;
     exports com.tracker.presentation to javafx.graphics;

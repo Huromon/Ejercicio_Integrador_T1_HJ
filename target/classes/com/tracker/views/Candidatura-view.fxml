@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Accordion?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ContextMenu?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -54,18 +54,10 @@
                   <Label fx:id="txtSalario" text="Label" />
                </children>
             </HBox>
-            <HBox styleClass="fila-dato">
+            <HBox alignment="CENTER_LEFT" styleClass="fila-dato">
                <children>
                   <Label text="Notas:" />
-                  <Label fx:id="txtNotas" text="Label">
-                     <contextMenu>
-                        <ContextMenu>
-                           <items>
-                              <MenuItem mnemonicParsing="false" text="Unspecified Action" />
-                           </items>
-                        </ContextMenu>
-                     </contextMenu>
-                  </Label>
+                  <Button fx:id="btnVerNotas" mnemonicParsing="false" onAction="#onVerNotas" text="Ver Notas" />
                </children>
             </HBox>
             <HBox styleClass="fila-dato-superior">
@@ -99,4 +91,19 @@
    <padding>
       <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
    </padding>
+   <right>
+      <VBox fx:id="NotasSeccion" cacheShape="false" centerShape="false" BorderPane.alignment="CENTER">
+         <children>
+            <Label text="Notas" />
+            <ScrollPane>
+               <content>
+                  <Accordion fx:id="acorNota" prefHeight="312.0" prefWidth="146.0">
+
+                  </Accordion>
+               </content>
+            </ScrollPane>
+            <Button fx:id="btnAñadirNota" mnemonicParsing="false" onAction="#onClickAñadirNota" text="Añadir Nota" />
+         </children>
+      </VBox>
+   </right>
 </BorderPane>

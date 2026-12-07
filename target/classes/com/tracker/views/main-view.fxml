@@ -117,13 +117,17 @@
    <top>
       <MenuBar BorderPane.alignment="CENTER">
         <menus>
-          <Menu mnemonicParsing="false" text="File">
+          <Menu mnemonicParsing="false" text="App">
             <items>
-              <MenuItem fx:id="menuClose" mnemonicParsing="false" onAction="#onMenuClose" text="Close">
+              <MenuItem fx:id="menuClose" mnemonicParsing="false" onAction="#onMenuClose" text="Cerrar">
                      <accelerator>
                         <KeyCodeCombination alt="DOWN" code="X" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
                      </accelerator>
                   </MenuItem>
+            </items>
+          </Menu>
+            <Menu mnemonicParsing="false" text="Vista">
+              <items>
                   <MenuItem fx:id="menuFiltro" mnemonicParsing="false" onAction="#onClickFiltrar" text="filtrar">
                      <accelerator>
                         <KeyCodeCombination alt="DOWN" code="C" control="UP" meta="UP" shift="UP" shortcut="UP" />
@@ -134,9 +138,9 @@
                         <KeyCodeCombination alt="DOWN" code="Z" control="UP" meta="UP" shift="UP" shortcut="UP" />
                      </accelerator>
                   </MenuItem>
-            </items>
-          </Menu>
-          <Menu mnemonicParsing="false" text="Edit">
+              </items>
+            </Menu>
+          <Menu mnemonicParsing="false" text="Editar">
             <items>
                   <MenuItem fx:id="menuAñadir" mnemonicParsing="false" onAction="#onCrear" text="Añadir">
                      <accelerator>

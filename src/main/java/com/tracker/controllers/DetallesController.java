@@ -14,7 +14,9 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
+import javax.swing.*;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -28,6 +30,12 @@ import java.util.ResourceBundle;
  * Controlador de la vista con el detalle de una candidatura.
  */
 public class DetallesController implements Initializable {
+    @FXML
+    private VBox NotasSeccion;
+    @FXML
+    private Button btnVerNotas;
+    @FXML
+    private Accordion acorNota;
     @FXML
     private Button btnAñadirEntrevista;
 
@@ -86,11 +94,15 @@ public class DetallesController implements Initializable {
     private Oferta oferta; // Tu oferta actual cargada en DetallesController
     private EntrevistaService entrevistaService;
     private OfertaService oo;
+    private NotaService notaService;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        NotasSeccion.setVisible(false);
+
         oo = (OfertaService)  AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
         oferta = (Oferta) AppContext.getInstance().get(ContextKeys.SELECCIONADO);
+        notaService = (NotaService) AppContext.getInstance().get(ContextKeys.NOTA_SERVICE);
         System.out.println(oferta.toString());
         entrevistaService = (EntrevistaService) AppContext.getInstance().get(ContextKeys.ENTREVISTA_SERVICE);
         if (entrevistaService == null) {
@@ -112,6 +124,76 @@ public class DetallesController implements Initializable {
             }
         });
 
+
+        List<Nota> notas = notaService.listarPorOferta(oferta.getId());
+        acorNota.getPanes().clear();
+
+        if (notas != null && !notas.isEmpty()) {
+            DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+            for (Nota nota : notas) {
+                TextArea textoNota = new TextArea();
+                textoNota.setEditable(false);
+                textoNota.setWrapText(true);
+                textoNota.setText(nota.getContenido());
+
+                Button btnEliminarNota = new Button("Eliminar");
+
+                VBox vBox = new VBox(5.0);
+                vBox.getChildren().addAll(btnEliminarNota, textoNota);
+
+                String tituloFecha = (nota.getFecha() != null)
+                        ? nota.getFecha().format(formatoFecha)
+                        : "Sin fecha";
+
+                TitledPane tituloNota = new TitledPane(tituloFecha, vBox);
+
+                // Guardar el objeto Nota completo dentro del TitledPane
+                tituloNota.setUserData(nota);
+
+                // Acción para eliminar la nota de la BD y del Accordion
+                btnEliminarNota.setOnAction(e -> {
+                    try {
+                        notaService.eliminar(nota.getId());
+                        acorNota.getPanes().remove(tituloNota);
+                    } catch (Exception ex) {
+                        Alert error = new Alert(Alert.AlertType.ERROR);
+                        error.setTitle("Error");
+                        error.setHeaderText("No se pudo eliminar la nota");
+                        error.setContentText(ex.getMessage());
+                        error.showAndWait();
+                    }
+                });
+
+                acorNota.getPanes().add(tituloNota);
+            }
+        }
+
+
+
+
+        acorNota.expandedPaneProperty().addListener((observable, oldPane, newPane) -> {
+                if (newPane != null) {
+                    Nota nota = (Nota) newPane.getUserData();
+                    System.out.println(nota.toString());
+
+                } else {
+                    // Todos los paneles del acordeón han sido cerrados
+                    System.out.println("Ningún panel está desplegado");
+                }
+            });
+
+
+
+
+
+
+
+
+
+
+
+
         fondo.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
             Node nodoPulsado = (Node) event.getTarget();
             boolean clicProtegido = false;
@@ -132,6 +214,11 @@ public class DetallesController implements Initializable {
         });
     }
 
+    private void eliminarNota(Object source) {
+        System.out.println(source);
+
+    }
+
     private void configurarCeldasLista() {
         DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -142,16 +229,12 @@ public class DetallesController implements Initializable {
                 if (empty || e == null) {
                     setText(null);
                 } else {
-                    String ofertaTitulo = (oferta != null && oferta.getTitulo() != null)
-                            ? oferta.getTitulo()
-                            : (e.getOferta() != null && e.getOferta().getTitulo() != null ? e.getOferta().getTitulo() : "Sin oferta");
                     String fecha = e.getFecha() != null ? e.getFecha().format(formatoFecha) : LocalDate.now().format(formatoFecha);
                     String tipo = (e.getTipo() != null && !e.getTipo().isBlank()) ? e.getTipo() : "Sin tipo";
                     String resultado = (e.getResultado() != null && !e.getResultado().isBlank()) ? e.getResultado() : "Sin resultado";
-
                     setText(String.format(
-                            "Oferta: %s | Fecha: %s | Tipo: %s | Resultado: %s",
-                            ofertaTitulo, fecha, tipo, resultado
+                            " Tipo de entrevista: [ %s ]| Resultado: [ %s ]|[ %s ]",
+                             tipo, resultado,fecha
                     ));
                 }
             }
@@ -392,4 +475,124 @@ public class DetallesController implements Initializable {
             }
         }
     }
+
+    public void onVerNotas(ActionEvent actionEvent) {
+        if(NotasSeccion.isVisible()){
+            NotasSeccion.setVisible(false);
+        }else{
+            NotasSeccion.setVisible(true);
+        }
+    }
+
+
+    @FXML private Button btnAñadirNota;
+
+    /**
+     * Carga o recarga todas las notas de la oferta en el Accordion.
+     */
+    private void cargarNotas() {
+        List<Nota> notas = notaService.listarPorOferta(oferta.getId());
+        acorNota.getPanes().clear();
+
+        if (notas != null && !notas.isEmpty()) {
+            DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+            for (Nota nota : notas) {
+                TextArea textoNota = new TextArea();
+                textoNota.setEditable(false);
+                textoNota.setWrapText(true);
+                textoNota.setText(nota.getContenido());
+
+                Button btnEliminarNota = new Button("Eliminar");
+
+                VBox vBox = new VBox(5.0);
+                vBox.getChildren().addAll(btnEliminarNota, textoNota);
+
+                String tituloFecha = (nota.getFecha() != null)
+                        ? nota.getFecha().format(formatoFecha)
+                        : "Sin fecha";
+
+                TitledPane tituloNota = new TitledPane(tituloFecha, vBox);
+                tituloNota.setUserData(nota);
+
+                btnEliminarNota.setOnAction(e -> {
+                    try {
+                        notaService.eliminar(nota.getId());
+                        cargarNotas();
+                    } catch (Exception ex) {
+                       // mostrarError("No se pudo eliminar la nota", ex.getMessage());
+                    }
+                });
+
+                acorNota.getPanes().add(tituloNota);
+            }
+        }
+    }
+
+    /**
+     * Crea un TitledPane provisional editable al pulsar "Añadir Nota".
+     */
+    @FXML
+    public void onClickAñadirNota(ActionEvent event) {
+        // Evitar abrir más de una nota provisional a la vez
+        btnAñadirNota.setDisable(true);
+
+        DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        LocalDate fechaActual = LocalDate.now();
+
+        TextArea textoNuevo = new TextArea();
+        textoNuevo.setEditable(true);
+        textoNuevo.setWrapText(true);
+        textoNuevo.setPromptText("Escribe la nota y pulsa Enter para guardar...");
+
+        VBox vBox = new VBox(5.0);
+        vBox.getChildren().add(textoNuevo);
+
+        TitledPane panelProvisional = new TitledPane(fechaActual.format(formatoFecha), vBox);
+
+        // Añadir al acordeón, desplegarlo y darle el foco al TextArea
+        acorNota.getPanes().add(panelProvisional);
+        acorNota.setExpandedPane(panelProvisional);
+        textoNuevo.requestFocus();
+
+        // Bandera para evitar que Enter y pérdida de foco se ejecuten a la vez
+        final boolean[] procesado = {false};
+
+        // 1. Detectar pulsación de ENTER (sin Shift para permitir saltos de línea con Shift+Enter)
+        textoNuevo.setOnKeyPressed(keyEvent -> {
+            if (keyEvent.getCode() == javafx.scene.input.KeyCode.ENTER && !keyEvent.isShiftDown()) {
+                keyEvent.consume(); // Evita que se inserte un salto de línea antes de guardar
+                if (procesado[0]) return;
+                procesado[0] = true;
+
+                String contenido = textoNuevo.getText() != null ? textoNuevo.getText().trim() : "";
+
+                if (!contenido.isEmpty()) {
+                    try {
+
+                        notaService.crear(oferta.getId(), contenido, fechaActual); // Ajusta si tu método se llama crear/insertar
+                    } catch (Exception ex) {
+                       // mostrarError("Error al guardar la nota", ex.getMessage());
+                    }
+                    cargarNotas();
+                } else {
+                    acorNota.getPanes().remove(panelProvisional);
+                }
+                btnAñadirNota.setDisable(false);
+            }
+        });
+
+        // 2. Detectar cuando se deselecciona (pierde el foco) el TextArea
+        textoNuevo.focusedProperty().addListener((obs, estabaEnfocado, estaEnfocado) -> {
+            if (estabaEnfocado && !estaEnfocado) {
+                if (procesado[0]) return;
+                procesado[0] = true;
+
+                // Según lo indicado: si se deselecciona el TextArea, se borra el panel provisional sin añadir nota
+                acorNota.getPanes().remove(panelProvisional);
+                btnAñadirNota.setDisable(false);
+            }
+        });
+    }
+
 }
