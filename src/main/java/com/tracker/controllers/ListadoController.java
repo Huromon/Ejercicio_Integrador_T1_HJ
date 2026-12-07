@@ -320,11 +320,20 @@ public class ListadoController implements Initializable {
     }
 
     private void calcularAceptada() {
+        String resultado = "0";
         ObservableList<PieChart.Data> datos = FXCollections.observableArrayList();
+
         for (ResumenEstado e : eos.resumenEstados()) {
+
+
             String etiqueta = String.format("%s (%d)", e.estado().name(), e.total());
             datos.add(new PieChart.Data(etiqueta, e.total()));
+            if (e.estado() == Estado.ACEPTADA ){
+                resultado = String.valueOf( e.porcentaje());
+            }
+
         }
+
         pChartAceptadas.setData(datos);
         for (PieChart.Data seccion : pChartAceptadas.getData()) {
 
@@ -337,6 +346,11 @@ public class ListadoController implements Initializable {
             }
 
         }
+        if (resultado.length() > 4) {
+            resultado = resultado.substring(0, 4);
+        }
+
+        pChartAceptadas.setTitle("Aceptadas: "+resultado+"%" );
 
     }
 

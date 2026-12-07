@@ -169,7 +169,7 @@ public class DetallesController implements Initializable {
             }
         }
 
-
+        fondo.getRight().managedProperty().bind(NotasSeccion.visibleProperty());
 
 
         acorNota.expandedPaneProperty().addListener((observable, oldPane, newPane) -> {
