@@ -85,7 +85,7 @@
                   </BorderPane>
                </content>
             </Tab>
-            <Tab fx:id="tabEstadistica" closable="false" text="Estadisticas">
+            <Tab fx:id="tabEstadistica" closable="false" text="Estadísticas">
               <content>
                   <BorderPane>
                      <right>
@@ -128,12 +128,12 @@
           </Menu>
             <Menu mnemonicParsing="false" text="Vista">
               <items>
-                  <MenuItem fx:id="menuFiltro" mnemonicParsing="false" onAction="#onClickFiltrar" text="filtrar">
+                  <MenuItem fx:id="menuFiltro" mnemonicParsing="false" onAction="#onClickFiltrar" text="Filtrar">
                      <accelerator>
                         <KeyCodeCombination alt="DOWN" code="C" control="UP" meta="UP" shift="UP" shortcut="UP" />
                      </accelerator>
                   </MenuItem>
-                  <MenuItem fx:id="menuQuitarFiltro" disable="true" mnemonicParsing="false" onAction="#onClickQuitarFiltro" text="quitarFiltrar">
+                  <MenuItem fx:id="menuQuitarFiltro" disable="true" mnemonicParsing="false" onAction="#onClickQuitarFiltro" text="Quitar filtro">
                      <accelerator>
                         <KeyCodeCombination alt="DOWN" code="Z" control="UP" meta="UP" shift="UP" shortcut="UP" />
                      </accelerator>

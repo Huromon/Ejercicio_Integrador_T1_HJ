@@ -36,7 +36,7 @@
             <HBox styleClass="fila-dato">
                <children>
                   <Label text="Estado:" />
-                  <RadioButton fx:id="radPendiennte" mnemonicParsing="false" onAction="#onPendiente" text="Pendiente" />
+                  <RadioButton fx:id="radPendiente" mnemonicParsing="false" onAction="#onPendiente" text="Pendiente" />
                   <RadioButton fx:id="radEntrevista" mnemonicParsing="false" onAction="#onEntrevista" text="Entrevista" />
                   <RadioButton fx:id="radAceptada" mnemonicParsing="false" onAction="#onAceptada" text="Aceptada" />
                   <RadioButton fx:id="radRechazada" mnemonicParsing="false" onAction="#onRechazada" text="Rechazada" />

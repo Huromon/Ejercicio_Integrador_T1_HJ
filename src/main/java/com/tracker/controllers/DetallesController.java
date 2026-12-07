@@ -62,7 +62,7 @@ public class DetallesController implements Initializable {
     private RadioButton radEntrevista;
 
     @FXML
-    private RadioButton radPendiennte;
+    private RadioButton radPendiente;
 
     @FXML
     private RadioButton radRechazada;
@@ -266,7 +266,7 @@ public class DetallesController implements Initializable {
     @FXML
     void onAceptada (ActionEvent event){
         radAceptada.setSelected(true);
-        radPendiennte.setSelected(false);
+        radPendiente.setSelected(false);
         radRechazada.setSelected(false);
         radEntrevista.setSelected(false);
     }
@@ -279,7 +279,7 @@ public class DetallesController implements Initializable {
     @FXML
     void onEntrevista (ActionEvent event){
         radAceptada.setSelected(false);
-        radPendiennte.setSelected(false);
+        radPendiente.setSelected(false);
         radRechazada.setSelected(false);
         radEntrevista.setSelected(true);
     }
@@ -292,7 +292,7 @@ public class DetallesController implements Initializable {
     @FXML
     void onPendiente (ActionEvent event){
         radAceptada.setSelected(false);
-        radPendiennte.setSelected(true);
+        radPendiente.setSelected(true);
         radRechazada.setSelected(false);
         radEntrevista.setSelected(false);
     }
@@ -305,7 +305,7 @@ public class DetallesController implements Initializable {
     @FXML
     void onRechazada (ActionEvent event){
         radAceptada.setSelected(false);
-        radPendiennte.setSelected(false);
+        radPendiente.setSelected(false);
         radRechazada.setSelected(true);
         radEntrevista.setSelected(false);
     }
@@ -340,7 +340,7 @@ public class DetallesController implements Initializable {
             return;
         }
         Estado actual = seleccionada.getEstado();
-        if (radPendiennte.isSelected()) {
+        if (radPendiente.isSelected()) {
             if (actual == Estado.PENDIENTE) {
                 ningúnCambio();
             } else {
@@ -421,7 +421,7 @@ public class DetallesController implements Initializable {
 
             radAceptada.setSelected(false);
             radEntrevista.setSelected(false);
-            radPendiennte.setSelected(false);
+            radPendiente.setSelected(false);
             radRechazada.setSelected(false);
             switch (oferta.getId().toString()) {
                 case "ACEPTADA":
@@ -434,10 +434,10 @@ public class DetallesController implements Initializable {
                     radEntrevista.setSelected(true);
                     break;
                 case "PENDIENTE":
-                    radPendiennte.setSelected(true);
+                    radPendiente.setSelected(true);
                     break;
                 default:
-                    radPendiennte.setSelected(true);
+                    radPendiente.setSelected(true);
             };
 
 

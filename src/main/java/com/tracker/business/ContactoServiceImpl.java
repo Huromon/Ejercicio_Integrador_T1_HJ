@@ -60,10 +60,12 @@ public class ContactoServiceImpl implements ContactoService {
         if (nombre == null || nombre.isBlank()) {
             throw new ValidacionException("El nombre del contacto es obligatorio.");
         }
+        validarEmail(email);
+        validarTelefono(telefono);
         return transaccionManager.ejecutarEnTransaccion(entityManager -> {
             Empresa empresa = empresaRepository.buscarPorId(idEmpresa, entityManager)
                     .orElseThrow(() -> new ValidacionException("La empresa del contacto no existe."));
-            Contacto nuevo = new Contacto(null, nombre.trim(), email, telefono, empresa,
+            Contacto nuevo = new Contacto(null, nombre.trim(), normalizarTexto(email), normalizarTexto(telefono), empresa,
                     puesto, fechaContacto);
             return contactoRepository.guardar(nuevo, entityManager);
         });
@@ -94,14 +96,16 @@ public class ContactoServiceImpl implements ContactoService {
         if (nombre == null || nombre.isBlank()) {
             throw new ValidacionException("El nombre del contacto es obligatorio.");
         }
+        validarEmail(email);
+        validarTelefono(telefono);
         return transaccionManager.ejecutarEnTransaccion(entityManager -> {
             Contacto existente = contactoRepository.buscarPorId(id, entityManager)
                     .orElseThrow(() -> new NoEncontradoException("No se encuentra el contacto con ID: " + id));
             Empresa empresa = empresaRepository.buscarPorId(idEmpresa, entityManager)
                     .orElseThrow(() -> new ValidacionException("La empresa del contacto no existe."));
             existente.setNombre(nombre.trim());
-            existente.setEmail(email);
-            existente.setTelefono(telefono);
+            existente.setEmail(normalizarTexto(email));
+            existente.setTelefono(normalizarTexto(telefono));
             existente.setEmpresaActual(empresa);
             existente.setPuesto(puesto);
             existente.setFechaContacto(fechaContacto);
@@ -158,5 +162,59 @@ public class ContactoServiceImpl implements ContactoService {
             throw new NoEncontradoException("No se encuentra el contacto con ID: " + id);
         }
         contactoRepository.eliminar(id);
+    }
+
+    /**
+     * Valida el formato del email cuando se informa.
+     *
+     * @param email email a validar.
+     */
+    private void validarEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String valor = email.trim();
+        int arroba = valor.indexOf('@');
+        int punto = valor.lastIndexOf('.');
+        if (arroba <= 0 || punto <= arroba + 1 || punto >= valor.length() - 1 || valor.contains(" ")) {
+            throw new ValidacionException("El email del contacto no es válido.");
+        }
+    }
+
+    /**
+     * Valida el formato del teléfono cuando se informa.
+     *
+     * @param telefono teléfono a validar.
+     */
+    private void validarTelefono(String telefono) {
+        if (telefono == null || telefono.isBlank()) {
+            return;
+        }
+        String compacto = telefono.trim().replace(" ", "").replace("-", "");
+        boolean tienePrefijo = compacto.startsWith("+");
+        String digitos = tienePrefijo ? compacto.substring(1) : compacto;
+        if (!digitos.matches("\\d+")) {
+            throw new ValidacionException("El teléfono del contacto no es válido.");
+        }
+        if (tienePrefijo) {
+            if (digitos.length() < 10 || digitos.length() > 15) {
+                throw new ValidacionException("El teléfono del contacto no es válido.");
+            }
+        } else if (digitos.length() != 9) {
+            throw new ValidacionException("El teléfono del contacto no es válido.");
+        }
+    }
+
+    /**
+     * Normaliza un texto opcional.
+     *
+     * @param valor texto a normalizar.
+     * @return el texto recortado, o {@code null} si está vacío.
+     */
+    private String normalizarTexto(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        return valor.trim();
     }
 }

@@ -6,12 +6,12 @@ import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
 import com.tracker.data.entity.Empresa;
+import com.tracker.exception.ValidacionException;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
 
@@ -39,33 +39,37 @@ public class AñadirContactoController implements Initializable {
     private ContactoService contactoService;
 
     @Override
-    public void initialize(URL location, ResourceBundle resources){
+    public void initialize(URL location, ResourceBundle resources) {
         contactoService = (ContactoService) AppContext.getInstance().get("contactoService");
         empresaService = (EmpresaService) AppContext.getInstance().get("empresaService");
+        btnGuardar.setDisable(true);
 
         inpNombre.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (inpNombre.getText().isEmpty()) {
-
-            }else{
-
-            }
+            btnGuardar.setDisable(newValue == null || newValue.isBlank());
         });
-
     }
 
     public void onClickGuardar(ActionEvent actionEvent) {
         LocalDate ld = dateFechaContacto.getValue();
         if (ld == null) {
-           ld = LocalDate.now();
+            ld = LocalDate.now();
         }
-        contactoService.crear(((Empresa) AppContext.getInstance().get(ContextKeys.SELECCIONADO)).getId(),
-                inpNombre.getText(),
-                inpEmail.getText(),
-                inpTelefono.getText(),
-                inpPuesto.getText(),
-                ld
-                );
-        SceneNavegator.navigateToInjection("empresa-view.fxml","Detalles de Empresa");
+        try {
+            contactoService.crear(((Empresa) AppContext.getInstance().get(ContextKeys.SELECCIONADO)).getId(),
+                    inpNombre.getText(),
+                    inpEmail.getText(),
+                    inpTelefono.getText(),
+                    inpPuesto.getText(),
+                    ld
+            );
+            SceneNavegator.navigateToInjection("empresa-view.fxml", "Detalles de Empresa");
+        } catch (ValidacionException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText(null);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     public void onClickCancelar(ActionEvent actionEvent) {

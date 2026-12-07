@@ -50,7 +50,11 @@ public class CrearEmpresaController  implements Initializable {
     }
     @FXML
     public void onClickCrear(ActionEvent actionEvent) {
-        empresaService.crear(txtNombre.getText(), txtSector.getText(),txtWeb.getText(),datePickerRegistro.getValue());
-        SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
+        try {
+            empresaService.crear(txtNombre.getText(), txtSector.getText(), txtWeb.getText(), datePickerRegistro.getValue());
+            SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
+        } catch (RuntimeException e) {
+            lblMensajeError.setText(e.getMessage());
+        }
     }
 }

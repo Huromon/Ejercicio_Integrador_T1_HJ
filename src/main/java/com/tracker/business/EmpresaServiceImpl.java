@@ -46,15 +46,19 @@ public class EmpresaServiceImpl implements EmpresaService {
      * @return la empresa creada con su identificador asignado.
      */
     @Override
-    public Empresa crear(String nombre, String sector, String web , LocalDate registro) {
+    public Empresa crear(String nombre, String sector, String web, LocalDate registro) {
         if (nombre == null || nombre.isBlank()) {
             throw new ValidacionException("El nombre de la empresa es obligatorio.");
         }
         if (empresaRepository.buscarPorNombre(nombre.trim()).isPresent()) {
             throw new ValidacionException("Ya existe una empresa con ese nombre.");
         }
-        if(registro == null) registro = LocalDate.now();{}
-        Empresa nueva = new Empresa(null, nombre.trim(), sector, web, registro);
+        validarWeb(web);
+        if (registro == null) {
+            registro = LocalDate.now();
+        }
+        String webNormalizada = web == null || web.isBlank() ? null : web.trim();
+        Empresa nueva = new Empresa(null, nombre.trim(), sector, webNormalizada, registro);
         return empresaRepository.guardar(nueva);
     }
 
@@ -78,8 +82,32 @@ public class EmpresaServiceImpl implements EmpresaService {
         if (duplicada != null && !duplicada.getId().equals(id)) {
             throw new ValidacionException("Ya existe una empresa con ese nombre.");
         }
+        validarWeb(web);
+        String webNormalizada = web == null || web.isBlank() ? null : web.trim();
         return empresaRepository.actualizar(new Empresa(
-                existente.getId(), nombre.trim(), sector, web, existente.getFechaRegistro()));
+                existente.getId(), nombre.trim(), sector, webNormalizada, existente.getFechaRegistro()));
+    }
+
+    /**
+     * Valida que la web tenga un formato correcto cuando se informa.
+     *
+     * @param web web a validar.
+     */
+    private void validarWeb(String web) {
+        if (web == null || web.isBlank()) {
+            return;
+        }
+        String webNormalizada = web.trim().toLowerCase();
+        boolean tieneProtocolo = webNormalizada.startsWith("http://") || webNormalizada.startsWith("https://");
+        String dominio = tieneProtocolo ? webNormalizada.substring(webNormalizada.indexOf("://") + 3) : webNormalizada;
+        if (dominio.isBlank() || dominio.contains(" ") || !dominio.contains(".")) {
+            throw new ValidacionException("La web de la empresa no es válida.");
+        }
+        String[] partes = dominio.split("\\.");
+        String tld = partes[partes.length - 1];
+        if (tld.length() < 2) {
+            throw new ValidacionException("La web de la empresa no es válida.");
+        }
     }
 
     /**

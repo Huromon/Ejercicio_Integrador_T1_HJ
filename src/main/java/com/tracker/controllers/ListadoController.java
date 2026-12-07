@@ -191,6 +191,9 @@ public class ListadoController implements Initializable {
         cargarOfertasEnTabla(datos);
         btnQuitarFiltro.setVisible(filtrando);
         menuQuitarFiltro.setDisable(!filtrando);
+
+        tCandidaturas.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> actualizarMenus());
+        tEmpresas.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> actualizarMenus());
         tCandidaturas.setOnMouseClicked(event -> {
 
             if (event.getClickCount() == 2) {
@@ -218,24 +221,20 @@ public class ListadoController implements Initializable {
                 tCandidaturas.getSelectionModel().clearSelection();
                 tCandidaturas.getItems().clear();
                 cargarOfertasEnTabla(datos);
-
-
             } else if (newValue == tabEstadistica) {
                 AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
-
-            } else if(newValue == tabEmpresa) {
+                tCandidaturas.getSelectionModel().clearSelection();
+                tEmpresas.getSelectionModel().clearSelection();
+            } else if (newValue == tabEmpresa) {
                 AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
                 tEmpresas.getSelectionModel().clearSelection();
                 tEmpresas.getItems().clear();
                 cargarEmpresasEnTabla(datosEmpresa);
             }
-
-
-
-
-
-
+            actualizarMenus();
         });
+
+        actualizarMenus();
 
 
 
@@ -475,6 +474,7 @@ public class ListadoController implements Initializable {
         cargarOfertasEnTabla(oo.listarTodas());
         btnQuitarFiltro.setVisible(false);
         menuQuitarFiltro.setDisable(true);
+        actualizarMenus();
     }
 
     /**
@@ -502,7 +502,7 @@ public class ListadoController implements Initializable {
                 oo.eliminarConDependencias(seleccionada.getId());
             }
             AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
-            SceneNavegator.navigateToInjection("main-view.fxml","Paguina Principal");
+            SceneNavegator.navigateToInjection("main-view.fxml","Página Principal");
         }
 
     }
@@ -518,7 +518,7 @@ public class ListadoController implements Initializable {
                 esv.eliminar(seleccionada.getId());
             }
             AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
-            SceneNavegator.navigateToInjection("main-view.fxml","Paguina Principal");
+            SceneNavegator.navigateToInjection("main-view.fxml","Página Principal");
             tabpanelmain.getSelectionModel().select(1);
         }
     }
@@ -549,5 +549,28 @@ public class ListadoController implements Initializable {
         }else if(tabpanelmain.getSelectionModel().getSelectedItem() == tabCandidaturas) {
            eliminarCandidatura(actionEvent);
         }
+    }
+
+    /**
+     * Actualiza el estado de los menús según la pestaña y la selección actual.
+     */
+    private void actualizarMenus() {
+        Tab seleccionada = tabpanelmain.getSelectionModel().getSelectedItem();
+        boolean enCandidaturas = seleccionada == tabCandidaturas;
+        boolean enEmpresas = seleccionada == tabEmpresa;
+        boolean enEstadisticas = seleccionada == tabEstadistica;
+
+        menuAñadir.setDisable(enEstadisticas);
+        menuFiltro.setDisable(!enCandidaturas);
+        menuQuitarFiltro.setDisable(!enCandidaturas || !Boolean.TRUE.equals(AppContext.getInstance().get(ContextKeys.FILTRA)));
+
+        boolean haySeleccion = false;
+        if (enCandidaturas) {
+            haySeleccion = tCandidaturas.getSelectionModel().getSelectedItem() != null;
+        } else if (enEmpresas) {
+            haySeleccion = tEmpresas.getSelectionModel().getSelectedItem() != null;
+        }
+        menuVer.setDisable(!haySeleccion);
+        menuEliminar.setDisable(!haySeleccion);
     }
 }
