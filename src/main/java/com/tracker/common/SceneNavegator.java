@@ -63,6 +63,7 @@ public class SceneNavegator {
                 case "Candidatura-view.fxml": return new DetallesController();
                 case "crearempresa-view.fxml": return new CrearEmpresaController();
                 case "empresa-view.fxml": return new EmpresaController();
+                case "añadircontacto-view.fxml": return new AñadirContactoController();
             }
             throw new IllegalArgumentException("Vista no soportada: " + fxml);
         });

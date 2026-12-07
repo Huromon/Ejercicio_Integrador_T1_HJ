@@ -20,11 +20,11 @@ public interface ContactoService {
      * @param telefono      teléfono del contacto.
      * @param puesto        puesto que ocupa en la empresa.
      * @param fechaContacto fecha del último contacto.
-     * @param notas         notas personales sobre el contacto.
+
      * @return el contacto creado con su identificador asignado.
      */
     Contacto crear(Integer idEmpresa, String nombre, String email, String telefono,
-                   String puesto, LocalDate fechaContacto, String notas);
+                   String puesto, LocalDate fechaContacto);
 
     /**
      * Modifica los datos de un contacto existente.
@@ -36,11 +36,10 @@ public interface ContactoService {
      * @param telefono      nuevo teléfono del contacto.
      * @param puesto        nuevo puesto que ocupa en la empresa.
      * @param fechaContacto nueva fecha del último contacto.
-     * @param notas         nuevas notas personales sobre el contacto.
      * @return el contacto con los datos actualizados.
      */
     Contacto actualizar(Integer id, Integer idEmpresa, String nombre, String email, String telefono,
-                        String puesto, LocalDate fechaContacto, String notas);
+                        String puesto, LocalDate fechaContacto);
 
     /**
      * Devuelve todos los contactos registrados.

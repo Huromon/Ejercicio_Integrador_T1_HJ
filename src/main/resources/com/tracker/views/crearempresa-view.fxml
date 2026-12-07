@@ -55,6 +55,7 @@
          <Label text="Fecha de Registro" GridPane.rowIndex="3" />
          <DatePicker fx:id="datePickerRegistro" prefHeight="26.0" prefWidth="280.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
         </children>
+
     </GridPane>
 
     <!-- Etiqueta para mostrar mensajes de ValidacionException -->

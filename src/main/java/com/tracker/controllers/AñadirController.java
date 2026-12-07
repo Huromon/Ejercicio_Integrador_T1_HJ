@@ -23,6 +23,7 @@ import java.util.ResourceBundle;
  * Controlador de la vista para añadir una nueva candidatura.
  */
 public class AñadirController implements Initializable {
+
     @FXML
     private Button btnAñadir;
 

@@ -6,16 +6,17 @@ import com.tracker.business.OfertaService;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
-import com.tracker.data.entity.EntrevistaDetalle;
-import com.tracker.data.entity.Estado;
-import com.tracker.data.entity.Nota;
-import com.tracker.data.entity.Oferta;
+import com.tracker.data.entity.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
 
 import java.net.URL;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -23,9 +24,14 @@ import java.util.ResourceBundle;
  * Controlador de la vista con el detalle de una candidatura.
  */
 public class DetallesController implements Initializable {
+    @FXML
+    private Button btnAñadirEntrevista;
 
     @FXML
     private Button btnEliminar;
+
+    @FXML
+    private Button btnEliminarEntrevista;
 
     @FXML
     private Button btnModificar;
@@ -34,13 +40,8 @@ public class DetallesController implements Initializable {
     private Button btnVolver;
 
     @FXML
-    private ListView<EntrevistaDetalle> listEntrevistas;
+    private BorderPane fondo;
 
-    @FXML
-    private Label txtDescripcion;
-
-    @FXML
-    private Label txtEmpresa;
 
     @FXML
     private RadioButton radAceptada;
@@ -53,6 +54,12 @@ public class DetallesController implements Initializable {
 
     @FXML
     private RadioButton radRechazada;
+
+    @FXML
+    private Label txtDescripcion;
+
+    @FXML
+    private Label txtEmpresa;
 
     @FXML
     private Label txtFechaPostulacion;
@@ -69,78 +76,59 @@ public class DetallesController implements Initializable {
     @FXML
     private Label txtTitulo;
 
+    @FXML private ListView<Entrevista> listEntrevistas;
+
+
+    private Oferta oferta; // Tu oferta actual cargada en DetallesController
+    private EntrevistaService entrevistaService;
     private OfertaService oo;
 
-    /**
-     * Crea el controlador del detalle de una candidatura.
-     */
-    public DetallesController() {
-        oo = (OfertaService) AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
-    }
-
-    /**
-     * Inicializa los componentes de la vista una vez cargada.
-     *
-     * @param location  ubicación del archivo FXML.
-     * @param resources recursos de internacionalización de la vista.
-     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        listEntrevistas.setCellFactory(lista -> new ListCell<>() {
-            @Override
-            protected void updateItem(EntrevistaDetalle item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    setText(item.fecha() + " | " + item.tipo() + " | " + item.resultado());
-                }
+        oo = (OfertaService)  AppContext.getInstance().get(ContextKeys.OFERTA_SERVICE);
+
+        entrevistaService = (EntrevistaService) AppContext.getInstance().get(ContextKeys.ENTREVISTA_SERVICE);
+        if (entrevistaService == null) {
+            entrevistaService = (EntrevistaService) AppContext.getInstance().get("entrevistaService");
+        }
+
+        btnEliminarEntrevista.setDisable(true);
+        configurarCeldasEntrevistas();
+
+        if (oferta != null && entrevistaService != null) {
+         //   cargarEntrevistas();
+        }
+
+        listEntrevistas.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                AppContext.getInstance().put("entrevistaSeleccionada", newVal);
+                btnEliminarEntrevista.setDisable(false);
+            } else {
+                btnEliminarEntrevista.setDisable(true);
             }
         });
 
-        if (AppContext.getInstance().get(ContextKeys.SELECCIONADO) != null) {
-            Oferta oferta = (Oferta) AppContext.getInstance().get(ContextKeys.SELECCIONADO);
+        fondo.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            Node nodoPulsado = (Node) event.getTarget();
+            boolean clicProtegido = false;
 
-            String nombreEmpresa = oferta.getEmpresa() != null && oferta.getEmpresa().getNombre() != null
-                    ? oferta.getEmpresa().getNombre() : "";
-            txtEmpresa.setText(nombreEmpresa);
-            txtFechaPostulacion.setText(oferta.getFechaPostulacion() != null ? oferta.getFechaPostulacion().toString() : "");
-            txtID.setText(oferta.getId() != null ? oferta.getId().toString() : "");
-            txtNotas.setText(cargarNotas(oferta.getId()));
-            txtSalario.setText(oferta.getSalario() != null ? oferta.getSalario().toString() : "No definido");
-            txtTitulo.setText(oferta.getTitulo() != null ? oferta.getTitulo() : "");
-            txtDescripcion.setText(oferta.getDescripcion() != null ? oferta.getDescripcion() : "Ninguna descripción");
-
-            radAceptada.setSelected(false);
-            radEntrevista.setSelected(false);
-            radPendiennte.setSelected(false);
-            radRechazada.setSelected(false);
-
-            EntrevistaService entrevistaService = (EntrevistaService) AppContext.getInstance()
-                    .get(ContextKeys.ENTREVISTA_SERVICE);
-            if (oferta.getId() != null && entrevistaService != null) {
-                listEntrevistas.getItems().addAll(entrevistaService.listarPorOferta(oferta.getId()));
-            }
-
-            Estado estado = oferta.getEstado();
-            if (estado != null) {
-                switch (estado) {
-                    case ACEPTADA -> radAceptada.setSelected(true);
-                    case PENDIENTE -> radPendiennte.setSelected(true);
-                    case ENTREVISTA -> radEntrevista.setSelected(true);
-                    case RECHAZADA -> radRechazada.setSelected(true);
+            while (nodoPulsado != null) {
+                if (nodoPulsado == listEntrevistas || nodoPulsado == btnEliminarEntrevista) {
+                    clicProtegido = true;
+                    break;
                 }
+                nodoPulsado = nodoPulsado.getParent();
             }
-        }
-    }
 
-    /**
-     * Selecciona el estado aceptado.
-     *
-     * @param event evento producido al pulsar el botón.
-     */
+            if (!clicProtegido) {
+                AppContext.getInstance().put("entrevistaSeleccionada", null);
+                listEntrevistas.getSelectionModel().clearSelection();
+                btnEliminarEntrevista.setDisable(true);
+            }
+        });
+    }
     @FXML
-    void onAceptada(ActionEvent event) {
+    void onAceptada (ActionEvent event){
         radAceptada.setSelected(true);
         radPendiennte.setSelected(false);
         radRechazada.setSelected(false);
@@ -153,7 +141,7 @@ public class DetallesController implements Initializable {
      * @param event evento producido al pulsar el botón.
      */
     @FXML
-    void onEntrevista(ActionEvent event) {
+    void onEntrevista (ActionEvent event){
         radAceptada.setSelected(false);
         radPendiennte.setSelected(false);
         radRechazada.setSelected(false);
@@ -166,7 +154,7 @@ public class DetallesController implements Initializable {
      * @param event evento producido al pulsar el botón.
      */
     @FXML
-    void onPendiente(ActionEvent event) {
+    void onPendiente (ActionEvent event){
         radAceptada.setSelected(false);
         radPendiennte.setSelected(true);
         radRechazada.setSelected(false);
@@ -179,7 +167,7 @@ public class DetallesController implements Initializable {
      * @param event evento producido al pulsar el botón.
      */
     @FXML
-    void onRechazada(ActionEvent event) {
+    void onRechazada (ActionEvent event){
         radAceptada.setSelected(false);
         radPendiennte.setSelected(false);
         radRechazada.setSelected(true);
@@ -192,7 +180,7 @@ public class DetallesController implements Initializable {
      * @param event evento producido al pulsar el botón.
      */
     @FXML
-    void onClickEliminar(ActionEvent event) {
+    void onClickEliminar (ActionEvent event){
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Confirmar eliminación");
         confirmacion.setHeaderText("Eliminar candidatura");
@@ -202,18 +190,12 @@ public class DetallesController implements Initializable {
             if (seleccionada != null) {
                 oo.eliminarConDependencias(seleccionada.getId());
             }
-            AppContext.getInstance().put(ContextKeys.SELECCIONADO, null);
-            SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
         }
     }
 
-    /**
-     * Aplica el estado seleccionado a la oferta.
-     *
-     * @param event evento producido al pulsar el botón.
-     */
+
     @FXML
-    void onClickModificar(ActionEvent event) {
+    void onClickModificar (ActionEvent event){
         if (oo == null) {
             return;
         }
@@ -257,9 +239,7 @@ public class DetallesController implements Initializable {
         }
     }
 
-    /**
-     * Informa de que el estado seleccionado es el mismo que ya tenía la oferta.
-     */
+    @FXML
     private static void ningúnCambio() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Aviso");
@@ -268,9 +248,6 @@ public class DetallesController implements Initializable {
         alert.showAndWait();
     }
 
-    /**
-     * Informa de que el estado de la oferta se ha modificado.
-     */
     private static void confirmarModificacion() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Aviso");
@@ -279,42 +256,50 @@ public class DetallesController implements Initializable {
         alert.showAndWait();
     }
 
-    /**
-     * Carga un resumen de las notas de la oferta seleccionada.
-     *
-     * @param idOferta identificador de la oferta.
-     * @return texto con las notas o un mensaje cuando no hay ninguna.
-     */
-    private String cargarNotas(Integer idOferta) {
-        if (idOferta == null) {
-            return "Sin notas";
-        }
-        NotaService notaService = (NotaService) AppContext.getInstance().get(ContextKeys.NOTA_SERVICE);
-        if (notaService == null) {
-            return "Sin notas";
-        }
-        List<Nota> notas = notaService.listarPorOferta(idOferta);
-        if (notas.isEmpty()) {
-            return "Sin notas";
-        }
-        StringBuilder texto = new StringBuilder();
-        for (int i = 0; i < notas.size(); i++) {
-            Nota nota = notas.get(i);
-            if (i > 0) {
-                texto.append("\n");
-            }
-            texto.append(nota.getFecha()).append(": ").append(nota.getContenido());
-        }
-        return texto.toString();
+
+    @FXML
+    void onClickVolver (ActionEvent event){
+        SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
     }
 
+
     /**
-     * Vuelve al listado de candidaturas.
-     *
-     * @param event evento producido al pulsar el botón.
+     * Muestra Oferta, Fecha, Tipo y Resultado ignorando ID y Notas.
      */
-    @FXML
-    void onClickVolver(ActionEvent event) {
-        SceneNavegator.navigateToInjection("main-view.fxml", "Página Principal");
+    private void configurarCeldasEntrevistas() {
+        DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+
+        if (AppContext.getInstance().get(ContextKeys.SELECCIONADO) != null) {
+            Oferta oferta = (Oferta) AppContext.getInstance().get(ContextKeys.SELECCIONADO);
+
+            String nombreEmpresa = oferta.getEmpresa() != null && oferta.getEmpresa().getNombre() != null
+                    ? oferta.getEmpresa().getNombre() : "";
+            txtEmpresa.setText(nombreEmpresa);
+            txtFechaPostulacion.setText(oferta.getFechaPostulacion() != null ? oferta.getFechaPostulacion().toString() : "");
+            txtID.setText(oferta.getId() != null ? oferta.getId().toString() : "");
+            //txtNotas.setText(cargarNotas(oferta.getId()));
+            txtSalario.setText(oferta.getSalario() != null ? oferta.getSalario().toString() : "No definido");
+            txtTitulo.setText(oferta.getTitulo() != null ? oferta.getTitulo() : "");
+            txtDescripcion.setText(oferta.getDescripcion() != null ? oferta.getDescripcion() : "Ninguna descripción");
+
+            radAceptada.setSelected(false);
+            radEntrevista.setSelected(false);
+            radPendiennte.setSelected(false);
+            radRechazada.setSelected(false);
+
+           
+
+
+
+        }
+    }
+
+    public void onClickAñadirEntrevista(ActionEvent actionEvent) {
+        SceneNavegator.navigateToInjection("añadirentrevista-view.fxml","Añadir Entrevista");
+    }
+
+    public void onClickEliminarEntrevista(ActionEvent actionEvent) {
+        
     }
 }

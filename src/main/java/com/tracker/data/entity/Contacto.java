@@ -53,8 +53,6 @@ public class Contacto {
     @Column(name = "fechaContacto")
     private LocalDate fechaContacto;
 
-    @Column(columnDefinition = "TEXT")
-    private String notas;
 
     /**
      * Crea un contacto con sus datos básicos.
@@ -66,10 +64,9 @@ public class Contacto {
      * @param empresaActual empresa a la que pertenece el contacto.
      * @param puesto        puesto que ocupa en la empresa.
      * @param fechaContacto fecha del último contacto.
-     * @param notas         notas sobre el contacto.
      */
     public Contacto(Integer id, String nombre, String email, String telefono, Empresa empresaActual,
-                    String puesto, LocalDate fechaContacto, String notas) {
+                    String puesto, LocalDate fechaContacto) {
         this.id = id;
         this.nombre = nombre;
         this.email = email;
@@ -77,6 +74,6 @@ public class Contacto {
         this.empresaActual = empresaActual;
         this.puesto = puesto;
         this.fechaContacto = fechaContacto;
-        this.notas = notas;
+
     }
 }

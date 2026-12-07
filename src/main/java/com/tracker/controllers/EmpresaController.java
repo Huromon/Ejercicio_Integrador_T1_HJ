@@ -1,6 +1,7 @@
 package com.tracker.controllers;
 
 import java.net.URL;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -8,7 +9,6 @@ import java.util.ResourceBundle;
 
 import com.tracker.business.ContactoService;
 import com.tracker.business.EmpresaService;
-import com.tracker.business.EntrevistaService;
 import com.tracker.common.AppContext;
 import com.tracker.common.ContextKeys;
 import com.tracker.common.SceneNavegator;
@@ -17,18 +17,22 @@ import com.tracker.data.entity.Empresa;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.stage.Stage;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
 
 public class EmpresaController implements Initializable {
-    @FXML
-    private ListView<String> listContacto;
+
+    @FXML private Button btnAñadirContacto;
+    @FXML private Button btnEliminarContacto;
+    @FXML private BorderPane fondo3;
+    @FXML private ListView<Contacto> listContacto;
     @FXML private Label txtID;
     @FXML private Label txtNombre;
     @FXML private Label txtSector;
     @FXML private Label txtWeb;
     @FXML private Label txtFechaRegistro;
-
     @FXML private Button btnVolver;
     @FXML private Button btnEliminar;
 
@@ -37,31 +41,91 @@ public class EmpresaController implements Initializable {
     private ContactoService contactoService;
 
     @Override
-    public void initialize(URL location, ResourceBundle resources){
+    public void initialize(URL location, ResourceBundle resources) {
+        contactoService = (ContactoService) AppContext.getInstance().get(ContextKeys.CONTACTO_SERVICE);
+        if (contactoService == null) {
+            contactoService = (ContactoService) AppContext.getInstance().get("contactoService");
+        }
 
-
+        btnEliminarContacto.setDisable(true);
+        configurarCeldasLista();
 
         if (AppContext.getInstance().get(ContextKeys.SELECCIONADO) != null) {
             setDatos(
                     (Empresa) AppContext.getInstance().get(ContextKeys.SELECCIONADO),
                     (EmpresaService) AppContext.getInstance().get(ContextKeys.EMPRESA_SERVICE)
             );
-            ContactoService contactoService = (ContactoService) AppContext.getInstance().get(ContextKeys.CONTACTO_SERVICE);
+
             if (empresaService != null && contactoService != null) {
-                List<Contacto> contactos = contactoService.listarPorEmpresa(empresa.getId());
-                for (Contacto contacto : contactos) {
-                    String linea =
-                            contacto.getNombre() + " / " +
-                            contacto.getPuesto() + " / "+
-                            contacto.getEmail() + " / "+
-                            contacto.getTelefono()+" / "+
-                            contacto.getFechaContacto();
-                    listContacto.getItems().add(linea);
+                cargarcontactos(contactoService);
+            }
+
+            listContacto.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+                if (newValue != null) {
+                    AppContext.getInstance().put(ContextKeys.CONTACTO_SELECIONADO, newValue);
+                    btnEliminarContacto.setDisable(false);
+                } else {
+                    btnEliminarContacto.setDisable(true);
                 }
+            });
+
+            fondo3.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+                Node nodoPulsado = (Node) event.getTarget();
+                boolean clicProtegido = false;
+
+                while (nodoPulsado != null) {
+                    // Si se hace clic en la lista o en el botón eliminar, no limpiamos la selección
+                    if (nodoPulsado == listContacto || nodoPulsado == btnEliminarContacto) {
+                        clicProtegido = true;
+                        break;
+                    }
+                    nodoPulsado = nodoPulsado.getParent();
                 }
 
+                if (!clicProtegido) {
+                    AppContext.getInstance().put(ContextKeys.CONTACTO_SELECIONADO, null);
+                    listContacto.getSelectionModel().clearSelection();
+                    btnEliminarContacto.setDisable(true);
+                }
+            });
+        }
+    }
 
+    /**
+     * Configura cómo se muestra cada objeto Contacto en el ListView sin perder su referencia real.
+     */
+    private void configurarCeldasLista() {
+        DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+        listContacto.setCellFactory(param -> new ListCell<Contacto>() {
+            @Override
+            protected void updateItem(Contacto c, boolean empty) {
+                super.updateItem(c, empty);
+                if (empty || c == null) {
+                    setText(null);
+                } else {
+                    String nombre = c.getNombre() != null ? c.getNombre() : "Sin nombre";
+                    String puesto = (c.getPuesto() != null && !c.getPuesto().isBlank()) ? c.getPuesto() : "Sin puesto";
+                    String email = (c.getEmail() != null && !c.getEmail().isBlank()) ? c.getEmail() : "Sin email";
+                    String telefono = (c.getTelefono() != null && !c.getTelefono().isBlank()) ? c.getTelefono() : "Sin teléfono";
+                    String empresaNombre = (c.getEmpresaActual() != null && c.getEmpresaActual().getNombre() != null)
+                            ? c.getEmpresaActual().getNombre() : "Sin empresa";
+                    String fecha = c.getFechaContacto() != null ? c.getFechaContacto().format(formatoFecha) : LocalDate.now().toString();
+
+                    setText(String.format(
+                            "Nombre: %s | Puesto: %s | Email: %s | Teléfono: %s | Empresa: %s | Fecha: %s",
+                            nombre, puesto, email, telefono, empresaNombre, fecha
+                    ));
+                }
+            }
+        });
+    }
+
+    private void cargarcontactos(ContactoService contactoService) {
+        listContacto.getItems().clear();
+        List<Contacto> contactos = contactoService.listarPorEmpresa(empresa.getId());
+        if (contactos != null) {
+            listContacto.getItems().addAll(contactos);
         }
     }
 
@@ -117,7 +181,7 @@ public class EmpresaController implements Initializable {
     }
 
     private void cerrarVentana() {
-        SceneNavegator.navigateToInjection("main-view.fxml","Pagina Principal");
+        SceneNavegator.navigateToInjection("main-view.fxml", "Pagina Principal");
     }
 
     private void mostrarError(String titulo, String mensaje) {
@@ -126,5 +190,32 @@ public class EmpresaController implements Initializable {
         error.setHeaderText(titulo);
         error.setContentText(mensaje);
         error.showAndWait();
+    }
+
+    @FXML
+    public void onClickEliminarContacto(ActionEvent actionEvent) {
+        Contacto seleccionado = listContacto.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            seleccionado = (Contacto) AppContext.getInstance().get(ContextKeys.CONTACTO_SELECIONADO);
+        }
+
+        if (seleccionado != null) {
+            try {
+                contactoService.eliminar(seleccionado.getId());
+
+                AppContext.getInstance().put(ContextKeys.CONTACTO_SELECIONADO, null);
+                listContacto.getSelectionModel().clearSelection();
+                btnEliminarContacto.setDisable(true);
+
+                cargarcontactos(contactoService);
+            } catch (Exception e) {
+                mostrarError("Error al eliminar contacto", e.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void onClickAñadirContacto(ActionEvent actionEvent) {
+        SceneNavegator.navigateToInjection("añadircontacto-view.fxml", "Añadir Contacto");
     }
 }

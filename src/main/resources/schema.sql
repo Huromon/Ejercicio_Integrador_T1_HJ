@@ -47,6 +47,5 @@ CREATE TABLE IF NOT EXISTS CONTACTO (
     id_empresa INT NOT NULL,
     puesto VARCHAR(80),
     fechaContacto DATE,
-    notas TEXT,
     FOREIGN KEY (id_empresa) REFERENCES EMPRESA(id)
 );

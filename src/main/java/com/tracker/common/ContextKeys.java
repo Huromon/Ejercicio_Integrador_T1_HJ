@@ -11,6 +11,9 @@ public final class ContextKeys {
     /** Clave del servicio de empresas. */
     public static final String EMPRESA_SERVICE = "empresaService";
 
+    public static final String CONTACTO_SELECIONADO = "contactoSelecionado";
+    public static final String ETREVISTA_SELECIONADO = "entrevistaSelecionado";
+
     /** Clave del servicio de entrevistas. */
     public static final String ENTREVISTA_SERVICE = "entrevistaService";
 

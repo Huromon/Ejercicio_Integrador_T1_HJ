@@ -48,12 +48,12 @@ public class ContactoServiceImpl implements ContactoService {
      * @param telefono      teléfono del contacto.
      * @param puesto        puesto que ocupa en la empresa.
      * @param fechaContacto fecha del último contacto.
-     * @param notas         notas personales sobre el contacto.
+
      * @return el contacto creado con su identificador asignado.
      */
     @Override
     public Contacto crear(Integer idEmpresa, String nombre, String email, String telefono,
-                          String puesto, LocalDate fechaContacto, String notas) {
+                          String puesto, LocalDate fechaContacto) {
         if (idEmpresa == null) {
             throw new ValidacionException("El contacto debe estar asociado a una empresa existente.");
         }
@@ -64,7 +64,7 @@ public class ContactoServiceImpl implements ContactoService {
             Empresa empresa = empresaRepository.buscarPorId(idEmpresa, entityManager)
                     .orElseThrow(() -> new ValidacionException("La empresa del contacto no existe."));
             Contacto nuevo = new Contacto(null, nombre.trim(), email, telefono, empresa,
-                    puesto, fechaContacto, notas);
+                    puesto, fechaContacto);
             return contactoRepository.guardar(nuevo, entityManager);
         });
     }
@@ -79,12 +79,12 @@ public class ContactoServiceImpl implements ContactoService {
      * @param telefono      nuevo teléfono del contacto.
      * @param puesto        nuevo puesto que ocupa en la empresa.
      * @param fechaContacto nueva fecha del último contacto.
-     * @param notas         nuevas notas personales sobre el contacto.
+
      * @return el contacto con los datos actualizados.
      */
     @Override
     public Contacto actualizar(Integer id, Integer idEmpresa, String nombre, String email, String telefono,
-                               String puesto, LocalDate fechaContacto, String notas) {
+                               String puesto, LocalDate fechaContacto) {
         if (id == null) {
             throw new ValidacionException("El ID del contacto no puede ser nulo.");
         }
@@ -105,7 +105,6 @@ public class ContactoServiceImpl implements ContactoService {
             existente.setEmpresaActual(empresa);
             existente.setPuesto(puesto);
             existente.setFechaContacto(fechaContacto);
-            existente.setNotas(notas);
             return contactoRepository.guardar(existente, entityManager);
         });
     }
